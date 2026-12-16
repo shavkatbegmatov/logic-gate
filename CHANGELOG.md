@@ -5,6 +5,10 @@ O'yinchilar uchun sodda tilda. O'yinning o'zida: Sozlamalar → «Yangiliklar».
 
 Versiya raqami: yangi imkoniyat — o'rta raqam (2.1.0), tuzatish — oxirgi (2.0.1), katta o'zgarish — birinchi (3.0.0).
 
+## 2.34.6 — 2026-12-16
+
+- O'yinning istalgan sahifasidan yuqori paneldagi Sozlamalar tugmasi orqali til, mavzu va boshqa sozlamalarga o'tish hamda Orqaga bosilganda sxemani yo'qotmasdan aynan o'sha sahifaga qaytish imkoniyati qo'shildi.
+
 ## 2.34.5 — 2026-11-26
 
 - 2D Real ko'prik yoylari keskin burchaksiz silliq C1 Bezye kabel shaklida va topologik tartibda bitta uzluksiz sim sifatida chiziladigan bo'ldi — ulanish choki butunlay yo'qoldi, ostiga esa yumshoq 3D soya tushadi.

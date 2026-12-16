@@ -19,7 +19,7 @@ import { dailyHistory, refreshDailyStatus, streak, todaySig } from '../daily';
 import { t } from '../i18n';
 import { switchLang } from '../lang-switch';
 import { chapterLevels, chapters, levelNumber, levels, MAX_STARS } from '../levels';
-import { go } from '../router';
+import { go, openSettings } from '../router';
 import { chapterStars, continueLevel, getDraft, profile, progress, settings, solvedCount, starsShortfall, totalStars } from '../state';
 import { hasProgress, moveUrl, onOldHost, siteHost } from '../migrate';
 import { TG_APP_URL } from '../share';
@@ -162,7 +162,7 @@ function HomeNav() {
     <nav class="home-nav">
       <div class="home-nav-inner">
         {NAV.map((n) => (
-          <button key={n.route} onClick={() => go(n.route)}>
+          <button key={n.route} onClick={() => (n.route === 'settings' ? openSettings() : go(n.route))}>
             <Icon name={n.icon} />
             <span>{n.label()}</span>
             {n.route === 'achievements' && done > 0 && <b class="nav-badge">{done}</b>}

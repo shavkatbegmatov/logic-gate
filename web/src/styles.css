@@ -747,6 +747,27 @@ h3 {
   padding-right: 4px;
 }
 
+.topbar-actions > :not(.topbar-settings) ~ .topbar-settings {
+  margin-left: 2px;
+}
+
+@media (max-width: 420px) {
+  .topbar {
+    gap: 4px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .topbar-actions {
+    gap: 2px;
+  }
+
+  .topbar .icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+}
+
 .icon {
   display: block;
 }

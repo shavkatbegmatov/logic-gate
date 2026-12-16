@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { t } from '../i18n';
+import { openSettings, route } from '../router';
 import { nativeBack, registerBack } from '../telegram';
 
 export function Stars({ n, max = 3, size = 'md' }: { n: number; max?: number; size?: 'sm' | 'md' | 'lg' }) {
@@ -103,16 +104,18 @@ export function Modal({
   );
 }
 
-export function TopBar({ title, sub, onBack, children }: {
+export function TopBar({ title, sub, onBack, settings, children }: {
   title: string;
   sub?: string;
   onBack?: () => void;
+  settings?: boolean;
   children?: ComponentChildren;
 }) {
   // Telegram ichida sarlavhadagi orqaga tugmasi shu amalni bajaradi.
   const back = useRef(onBack);
   back.current = onBack;
   const hasBack = !!onBack;
+  const showSettings = settings ?? route.value.name !== 'settings';
   useEffect(() => (hasBack ? registerBack(() => back.current?.()) : undefined), [hasBack]);
   return (
     <header class="topbar">
@@ -125,7 +128,19 @@ export function TopBar({ title, sub, onBack, children }: {
         {sub && <div class="topbar-sub">{sub}</div>}
         <h1>{title}</h1>
       </div>
-      <div class="topbar-actions">{children}</div>
+      <div class="topbar-actions">
+        {children}
+        {showSettings && (
+          <button
+            class="icon-btn topbar-settings"
+            onClick={openSettings}
+            aria-label={t.home.settings}
+            title={t.home.settings}
+          >
+            <Icon name="settings" />
+          </button>
+        )}
+      </div>
     </header>
   );
 }

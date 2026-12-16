@@ -16,7 +16,7 @@ import { Icon, TopBar } from '../components/ui';
 import { forgetAllTeacherClasses, teacherClasses } from '../classes';
 import { LANGS, t } from '../i18n';
 import { switchLang } from '../lang-switch';
-import { go } from '../router';
+import { go, leaveSettings } from '../router';
 import { currentRank, dateText, refreshMyRank } from '../player';
 import { profile, settings } from '../state';
 import { installed, installPrompt, isIOS, promptInstall } from '../install';
@@ -143,7 +143,7 @@ export function Settings() {
 
   return (
     <div class="screen settings">
-      <TopBar title={t.settings.title} onBack={() => go('')} />
+      <TopBar title={t.settings.title} onBack={leaveSettings} />
       <div class="scroll">
         <div class="narrow">
           <section class="card">

@@ -36,6 +36,16 @@ export function headline(seen: string | null, list: Release[] = CHANGELOG): Rele
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.34.6',
+    date: '2026-12-16',
+    uz: [
+      "O'yinning istalgan sahifasidan yuqori paneldagi Sozlamalar tugmasi orqali til, mavzu va boshqa sozlamalarga o'tish hamda Orqaga bosilganda sxemani yo'qotmasdan aynan o'sha sahifaga qaytish imkoniyati qo'shildi.",
+    ],
+    ru: [
+      'В верхнюю панель на всех экранах добавлена кнопка «Настройки»: теперь можно в любой момент сменить язык, тему или другие параметры и вернуться кнопкой «Назад» прямо на прежнюю страницу без потери схемы.',
+    ],
+  },
+  {
     version: '2.34.5',
     date: '2026-11-26',
     uz: [

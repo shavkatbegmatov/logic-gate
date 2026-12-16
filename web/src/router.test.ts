@@ -65,3 +65,38 @@ describe('marshrutlar', () => {
     releaseHash('');
   });
 });
+
+describe("sozlamalarga o'tish va qaytish", () => {
+  it("istalgan sahifadan o'tganda Orqaga o'sha sahifaga qaytaradi, qaytish manzili buzilmaydi", () => {
+    const { go, holdHash, leaveSettings, openSettings, releaseHash, route } = router;
+    holdHash();
+    go('level/c1');
+    openSettings();
+    expect(route.value).toEqual({ name: 'settings' });
+    // Sozlamalarning o'zida qayta chaqirilsa ham avvalgi daraja yo'qolmaydi.
+    openSettings();
+    // Sozlamalardan ichki ekranga (masalan, O'qituvchi) o'tib qaytsa ham avvalgi sahifa saqlanadi.
+    go('teacher');
+    go('settings');
+    leaveSettings();
+    expect(route.value).toEqual({ name: 'level', id: 'c1' });
+    // Bosh sahifadan o'tganda bosh sahifaga qaytadi.
+    go('');
+    openSettings();
+    expect(route.value).toEqual({ name: 'settings' });
+    leaveSettings();
+    expect(route.value).toEqual({ name: 'home' });
+    releaseHash('');
+  });
+
+  it("oddiy hash rejimida va qaytish manzilisiz to'g'ri ishlaydi", () => {
+    const { leaveSettings, openSettings, replaceRoute } = router;
+    leaveSettings();
+    expect(loc.hash).toBe('#/');
+    replaceRoute('sandbox');
+    openSettings();
+    expect(loc.hash).toBe('#/settings');
+    leaveSettings();
+    expect(loc.hash).toBe('#/sandbox');
+  });
+});

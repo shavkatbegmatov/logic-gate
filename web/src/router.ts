@@ -1,4 +1,5 @@
 import { signal } from '@preact/signals';
+import { flushSaves } from './storage';
 
 // Hash asosidagi marshrutlash: server sozlamasiz ishlaydi.
 export type Route =
@@ -65,11 +66,13 @@ function parse(hash: string): Route {
   }
 }
 
-export const route = signal<Route>(parse(location.hash));
+export const route = signal<Route>(parse(typeof location === 'undefined' ? '' : location.hash));
 
-addEventListener('hashchange', () => {
-  route.value = parse(location.hash);
-});
+if (typeof addEventListener === 'function') {
+  addEventListener('hashchange', () => {
+    route.value = parse(location.hash);
+  });
+}
 
 // Telegram'da birinchi ochilishda hashda ishga tushirish parametrlari turadi va Telegram SDK ularni
 // yuklanayotganda o'qiydi. SDK yuklanguncha (sekin internet) o'yinchi boshqa ekranga o'tsa, hash
@@ -91,6 +94,13 @@ export function releaseHash(fallback: string) {
   replaceRoute(path);
 }
 
+let settingsReturn: string | null = null;
+
+function currentPath(): string {
+  if (holding) return heldPath ?? '';
+  return location.hash.replace(/^#\/?/, '');
+}
+
 export function go(path: string) {
   if (holding) {
     heldPath = path;
@@ -98,6 +108,22 @@ export function go(path: string) {
     return;
   }
   location.hash = path ? `#/${path}` : '#/';
+}
+
+/** Istalgan ekrandan Sozlamalarga o'tish: joriy sahifa eslab qolinadi va saqlanmagan sxemalar yoziladi. */
+export function openSettings() {
+  flushSaves();
+  if (route.peek().name !== 'settings') {
+    settingsReturn = currentPath();
+  }
+  go('settings');
+}
+
+/** Sozlamalardan avvalgi ekranga qaytish (saqlanmagan manzil bo'lmasa — bosh sahifa). */
+export function leaveSettings() {
+  const back = settingsReturn && settingsReturn !== 'settings' ? settingsReturn : '';
+  settingsReturn = null;
+  go(back);
 }
 
 /** Joriy hashni tarixga yangi yozuv qo'shmasdan almashtiradi. */
