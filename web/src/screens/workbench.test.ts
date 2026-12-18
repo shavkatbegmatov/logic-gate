@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { truthScore } from '../components/TruthTable';
 import { badRowTiming, checkTiming } from './Workbench';
 
 describe('tekshiruv animatsiyasi vaqti', () => {
@@ -30,5 +31,47 @@ describe('tekshiruv animatsiyasi vaqti', () => {
         expect(wave(bad) + bad.hold).toBeGreaterThan(wave(t) + t.hold);
       }
     }
+  });
+});
+
+describe('truthScore', () => {
+  it('bo‘sh, qisman va to‘liq to‘g‘ri jadvallarni aniq hisoblaydi', () => {
+    const target = { S: '0110', C: '0001' };
+    expect(
+      truthScore(
+        [
+          [null, null],
+          [null, null],
+          [null, null],
+          [null, null],
+        ],
+        ['S', 'C'],
+        target,
+      ),
+    ).toEqual({ pass: 0, fail: 0, total: 4 });
+    expect(
+      truthScore(
+        [
+          [0, 0],
+          [1, null],
+          [0, 0],
+          [0, 1],
+        ],
+        ['S', 'C'],
+        target,
+      ),
+    ).toEqual({ pass: 2, fail: 1, total: 4 });
+    expect(
+      truthScore(
+        [
+          [0, 0],
+          [1, 0],
+          [1, 0],
+          [0, 1],
+        ],
+        ['S', 'C'],
+        target,
+      ),
+    ).toEqual({ pass: 4, fail: 0, total: 4 });
   });
 });

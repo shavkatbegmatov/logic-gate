@@ -36,6 +36,18 @@ export function headline(seen: string | null, list: Release[] = CHANGELOG): Rele
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.36.0',
+    date: '2026-12-18',
+    uz: [
+      "Sim ulashda faqat mos portlar magnit bilan yoritiladi va tortilgan sim portga yaqinlashganda avtomatik yopishadi; sichqoncha bilan sim ustiga borganda butun tarmoq ajralib ko'rinadi.",
+      "Haqiqat jadvalida va mobil «Jadval» tugmasida jonli to'g'ri qatorlar hisoblagichi (N/M ✓), yig'iladigan «Elementlar» ro'yxati hamda kompyuterda 1–9, R, F va ? klaviatura tugmalari qo'shildi.",
+    ],
+    ru: [
+      'При подключении провода подсвечиваются только совместимые порты с магнитным притягиванием; наведение мыши подсвечивает всю электрическую цепь.',
+      'В таблице истинности и мобильной кнопке «Таблица» появился живой счётчик верных строк (N/M ✓), сворачиваемый список «Элементы» и горячие клавиши 1–9, R, F и ? на компьютере.',
+    ],
+  },
+  {
     version: '2.35.0',
     date: '2026-12-18',
     uz: [

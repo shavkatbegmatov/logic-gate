@@ -151,7 +151,7 @@ function BoardSchematic({ editor, expected, topInset = 0 }: BoardProps) {
       const off = bus === undefined ? 14 : 26;
       deleteAt = { x: m.x, y: m.y + (b.vertical ? off : -off) };
     }
-    const wireCls = `wire${bus !== undefined ? ' bus' : ''}${on ? ' on' : ''}${selected ? ' sel' : ''}${live ? '' : ' idle'}${front ? ' front' : ''}`;
+    const wireCls = `wire${bus !== undefined ? ' bus' : ''}${on ? ' on' : ''}${selected ? ' sel' : ''}${live ? '' : ' idle'}${front ? ' front' : ''}${b.hiNet === w.from ? ' net-hi' : ''}`;
     if (b.routed.backHops[i]?.some((s) => s.length)) {
       const back = routeParts(route, b.routed.backHops[i], b.sharp, cut, dotPts);
       if (back.hopD) {
@@ -169,6 +169,7 @@ function BoardSchematic({ editor, expected, topInset = 0 }: BoardProps) {
         class={wireCls}
         data-kind="wire"
         data-index={i}
+        data-net={w.from}
       >
         <path class="wire-hit" d={d} />
         {hopArcD && <path class="wire-hop-gap" d={hopArcD} />}
@@ -180,9 +181,10 @@ function BoardSchematic({ editor, expected, topInset = 0 }: BoardProps) {
 
   const port = (id: string, x: number, y: number, src: boolean, connected: boolean, on: boolean, name: string) => (
     <g
-      class={`port ${src ? 'src' : 'sink'}${b.busPort(id) ? ' bus' : ''}${connected ? ' linked' : ''}${on ? ' on' : ''}${b.active === id ? ' active' : ''}`}
+      class={`port ${src ? 'src' : 'sink'}${b.busPort(id) ? ' bus' : ''}${connected ? ' linked' : ''}${on ? ' on' : ''}${b.active === id ? ' active' : ''}${b.portState(id)}`}
       data-kind="port"
       data-port={id}
+      data-net={src ? id : b.drivers.get(id)}
       transform={`translate(${x},${y})`}
       tabindex={0}
       role="button"
@@ -207,6 +209,8 @@ function BoardSchematic({ editor, expected, topInset = 0 }: BoardProps) {
         onPointerMove={b.onMove}
         onPointerUp={b.onUp}
         onPointerCancel={b.onUp}
+        onPointerOver={b.onOver}
+        onPointerLeave={b.onLeave}
         onWheel={b.onWheel}
         onContextMenu={(e) => e.preventDefault()}
       >
@@ -228,7 +232,7 @@ function BoardSchematic({ editor, expected, topInset = 0 }: BoardProps) {
             {b.routed.dots.map(({ net, at }) => {
               const live = b.reached(net, 1);
               const on = live && b.values.get(net) === 1;
-              return <circle key={`${net}@${at.x},${at.y}`} class={`wire-dot${on ? ' on' : ''}${live ? '' : ' idle'}`} cx={at.x} cy={at.y} r={4} />;
+              return <circle key={`${net}@${at.x},${at.y}`} class={`wire-dot${on ? ' on' : ''}${live ? '' : ' idle'}${b.hiNet === net ? ' net-hi' : ''}`} cx={at.x} cy={at.y} r={4} />;
             })}
             {hopOverpasses}
             {tags}
@@ -367,7 +371,7 @@ function BoardSchematic({ editor, expected, topInset = 0 }: BoardProps) {
             );
           })}
 
-          {b.ghost.value && <path class="wire-ghost" d={wirePath(b.ghost.value.a, b.ghost.value.b)} />}
+          {b.ghost.value && <path class={`wire-ghost${b.snapTarget ? ' snapped' : ''}`} d={wirePath(b.ghost.value.a, b.ghost.value.b)} />}
 
           {deleteAt && (
             <g

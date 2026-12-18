@@ -29,20 +29,25 @@ function truthLine(type: GateType): string {
 /** Ruxsat etilgan elementlar tavsifi: sensorli ekranda `title` ko'rinmaydi, shuning uchun panelda. */
 export function GateList({ gates }: { gates: GateType[] }) {
   return (
-    <section class="gate-list">
-      <h2>{t.play.allowed}</h2>
-      {gates.map((type) => (
-        <div key={type} class="gate-info">
-          <GateIcon type={type} size={44} />
-          <div>
+    <details class="gate-list" open={gates.length <= 2}>
+      <summary class="gate-list-head">
+        <span>{t.play.allowed}</span>
+        <span class="gate-list-count">{gates.length}</span>
+      </summary>
+      <div class="gate-list-body">
+        {gates.map((type) => (
+          <div key={type} class="gate-info">
+            <GateIcon type={type} size={44} />
             <div>
-              <b>{type}</b> <span class="muted">— {t.gates[type].name}</span>
+              <div>
+                <b>{type}</b> <span class="muted">— {t.gates[type].name}</span>
+              </div>
+              <div class="gate-text">{t.gates[type].text}</div>
+              <code class="gate-truth">{truthLine(type)}</code>
             </div>
-            <div class="gate-text">{t.gates[type].text}</div>
-            <code class="gate-truth">{truthLine(type)}</code>
           </div>
-        </div>
-      ))}
-    </section>
+        ))}
+      </div>
+    </details>
   );
 }

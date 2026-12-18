@@ -22,7 +22,7 @@ import { go, replaceRoute } from '../router';
 import { ALL_GATE_TYPES, BLOCK_TYPES, BLOCKS, type Circuit, type GateType, type Spec } from '../sim/types';
 import { KEYS, profile, progress } from '../state';
 import { load, saveLater } from '../storage';
-import { ClockTools, ZoomTools } from './Workbench';
+import { arrange, ClockTools, ShortcutsModal, ZoomTools } from './Workbench';
 import { useEditorKeys } from './useEditorKeys';
 
 const INPUT_NAMES = ['A', 'B', 'C', 'D', 'E'];
@@ -58,9 +58,16 @@ export function Sandbox({ formula }: { formula?: string }) {
     return ed;
   }, []);
   const hasDff = editor.shape.value.dff;
-  useEditorKeys(editor, { clock: hasDff });
+  const spec = editor.spec.value;
   const showSide = useSignal(false);
+  const showKeys = useSignal(false);
   const creating = useSignal(false);
+  useEditorKeys(editor, {
+    clock: hasDff,
+    gates: spec.gates,
+    onTidy: () => arrange(editor),
+    onHelp: () => (showKeys.value = !showKeys.value),
+  });
   // Qo'llanmadagi kalkulyatordan: #/sandbox/<formula> — oyna shu formula bilan ochiladi.
   const formulaOpen = useSignal<string | null>(formula ?? null);
   useEffect(() => {
@@ -70,7 +77,6 @@ export function Sandbox({ formula }: { formula?: string }) {
     replaceRoute('sandbox');
   }, [formula]);
 
-  const spec = editor.spec.value;
   // Vaqt diagrammasi butun takt tarixini qayta o'tadi (999 taktgacha) — faqat sxema yoki tarix o'zgarganda.
   const compiled = editor.compiled.value;
   const history = editor.history.value;
@@ -99,6 +105,14 @@ export function Sandbox({ formula }: { formula?: string }) {
         </button>
         <button class="icon-btn" onClick={async () => (await askClear()) && editor.clear()} aria-label={t.play.clear} title={t.play.clear}>
           <Icon name="trash" />
+        </button>
+        <button
+          class="icon-btn shortcuts-btn"
+          onClick={() => (showKeys.value = true)}
+          title={`${t.play.keys.title} (?)`}
+          aria-label={t.play.keys.title}
+        >
+          <Icon name="keyboard" />
         </button>
       </TopBar>
       <div class="play-body">
@@ -152,6 +166,7 @@ export function Sandbox({ formula }: { formula?: string }) {
           </button>
         </div>
       </div>
+      {showKeys.value && <ShortcutsModal clock={hasDff} onClose={() => (showKeys.value = false)} />}
       {creating.value && <CreateModal editor={editor} onClose={() => (creating.value = false)} />}
       {formulaOpen.value !== null && (
         <FormulaModal editor={editor} initial={formulaOpen.value} onClose={() => (formulaOpen.value = null)} />

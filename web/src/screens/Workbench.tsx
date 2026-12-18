@@ -1,5 +1,5 @@
 import { useSignal } from '@preact/signals';
-import type { ComponentChildren } from 'preact';
+import { Fragment, type ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef } from 'preact/hooks';
 import { sfx } from '../audio';
 import { Board } from '../board/Board';
@@ -12,9 +12,9 @@ import { askClear } from '../components/Dialogs';
 import { showToast } from '../components/Toast';
 import { Formula } from '../components/Formula';
 import { Timeline, traceSteps } from '../components/Timeline';
-import { TruthTable } from '../components/TruthTable';
+import { TruthTable, truthScore } from '../components/TruthTable';
 import { ViewTools } from '../components/ViewTools';
-import { Icon, TopBar } from '../components/ui';
+import { Icon, Modal, TopBar } from '../components/ui';
 import { t } from '../i18n';
 import { check, depths, expected, machineOut, machineReplay, starsFor, type SimError } from '../sim/sim';
 import { hasMemory, type Circuit, type Level } from '../sim/types';
@@ -85,6 +85,7 @@ export function Workbench({ level, editor, title, sub, onBack, onSolved, topInse
   children?: ComponentChildren;
 }) {
   const showSide = useSignal(false);
+  const showKeys = useSignal(false);
   /** Tekshiruv qatorlari holati; null — tekshiruv ko'rsatilmayapti. */
   const rowStates = useSignal<RowState[] | null>(null);
   // Tekshiruv natijasining izohi ("2 ta qatorda xato…") — natija chizig'ining ichida; alohida xabar
@@ -115,7 +116,12 @@ export function Workbench({ level, editor, title, sub, onBack, onSolved, topInse
     }
   };
 
-  useEditorKeys(editor, { clock: hasMemory(level.gates) });
+  useEditorKeys(editor, {
+    clock: hasMemory(level.gates),
+    gates: level.gates,
+    onTidy: () => arrange(editor),
+    onHelp: () => (showKeys.value = !showKeys.value),
+  });
 
   useEffect(
     () => () => {
@@ -339,6 +345,10 @@ export function Workbench({ level, editor, title, sub, onBack, onSolved, topInse
   const seqOk = useMemo(() => !!seq && check(level, editor.circuit.peek()).ok, [level, compiled]);
   const live = useMemo(() => (seq ? traceSteps(compiled, [...history, row], seq) : []), [seq, compiled, history, row]);
   const allOk = seq ? seqOk : rows.every((got, r) => expected(level, r).every((v, i) => got[i] === v));
+  const tableScore = useMemo(
+    () => (!seq && level.target ? truthScore(rows, level.outputs, level.target) : null),
+    [seq, level.outputs, level.target, rows],
+  );
   const want = seq ? machineOut(seq, machineReplay(seq, history), row) : expected(level, row);
 
   return (
@@ -359,6 +369,14 @@ export function Workbench({ level, editor, title, sub, onBack, onSolved, topInse
           aria-label={t.play.clear}
         >
           <Icon name="trash" />
+        </button>
+        <button
+          class="icon-btn shortcuts-btn"
+          onClick={() => (showKeys.value = true)}
+          title={`${t.play.keys.title} (?)`}
+          aria-label={t.play.keys.title}
+        >
+          <Icon name="keyboard" />
         </button>
       </TopBar>
 
@@ -462,7 +480,15 @@ export function Workbench({ level, editor, title, sub, onBack, onSolved, topInse
         <Palette editor={editor} gates={level.gates} />
         <div class="actions">
           <button class="btn table-toggle" onClick={() => (showSide.value = !showSide.value)}>
-            <Icon name="table" /> {seq ? t.play.diagram : t.play.table}
+            <Icon name="table" />
+            <span>{seq ? t.play.diagram : t.play.table}</span>
+            {tableScore ? (
+              <span class={`tbl-badge${tableScore.pass === tableScore.total ? ' good' : tableScore.fail > 0 ? ' bad' : ''}`}>
+                {tableScore.pass}/{tableScore.total}
+              </span>
+            ) : (
+              seq && seqOk && <span class="tbl-badge good">✓</span>
+            )}
           </button>
           <button class={`btn primary check${allOk && !busy ? ' pulse' : ''}`} onClick={runCheck}>
             {busy ? t.play.skip : t.play.check}
@@ -470,6 +496,7 @@ export function Workbench({ level, editor, title, sub, onBack, onSolved, topInse
         </div>
       </div>
 
+      {showKeys.value && <ShortcutsModal clock={hasMemory(level.gates)} canCheck onClose={() => (showKeys.value = false)} />}
       {children}
     </div>
   );
@@ -524,11 +551,44 @@ export function ClockTools({ editor }: { editor: Editor }) {
   );
 }
 
+export function ShortcutsModal({ clock, canCheck, onClose }: { clock?: boolean; canCheck?: boolean; onClose: () => void }) {
+  const rows: [string, string][] = [
+    ['1–9', t.play.keys.addGate],
+    ['R', t.play.keys.tidy],
+    ['F', t.play.keys.fit],
+    ...(canCheck ? [['Ctrl+Enter', t.play.keys.check] as [string, string]] : []),
+    ['Ctrl+Z / Y', t.play.keys.undoRedo],
+    ['Del', t.play.keys.del],
+    ['Esc', t.play.keys.esc],
+    ...(clock ? [['T', t.play.keys.tick] as [string, string]] : []),
+  ];
+  return (
+    <Modal onClose={onClose} class="modal-keys">
+      <h2>{t.play.keys.title}</h2>
+      <dl class="keys-grid">
+        {rows.map(([k, label]) => (
+          <Fragment key={k}>
+            <dt>
+              <kbd>{k}</kbd>
+            </dt>
+            <dd>{label}</dd>
+          </Fragment>
+        ))}
+      </dl>
+      <div class="modal-actions">
+        <button class="btn primary" onClick={onClose} autoFocus>
+          {t.close}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
 /**
  * Elementlarni ustunlarga joylaydi (simlar o'zgarmaydi); chiqishlar joyiga sig'dirishga harakat qiladi.
  * Bitta element bo'lsa ham: u chiqish pini ro'parasiga tushadi va chiqish simi to'g'ri chiziq bo'ladi.
  */
-function arrange(editor: Editor) {
+export function arrange(editor: Editor) {
   const c = editor.circuit.value;
   if (!c.gates.length || editor.busy.peek()) return;
   const r = tidy(editor.spec.value, c, editor.outX.value, { fit: true });
@@ -546,7 +606,7 @@ export function ZoomTools({ editor }: { editor: Editor }) {
         class="icon-btn"
         onClick={() => arrange(editor)}
         disabled={!editor.shape.value.gates || editor.busy.value}
-        title={t.play.tidy}
+        title={`${t.play.tidy} (R)`}
         aria-label={t.play.tidy}
       >
         <Icon name="tidy" />
@@ -563,7 +623,7 @@ export function ZoomTools({ editor }: { editor: Editor }) {
           editor.viewTouched = false;
           editor.fit();
         }}
-        title={t.play.fit}
+        title={`${t.play.fit} (F)`}
         aria-label={t.play.fit}
       >
         <Icon name="fit" />

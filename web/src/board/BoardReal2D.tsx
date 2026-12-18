@@ -273,9 +273,10 @@ export function BoardReal2D({ editor, expected, topInset = 0 }: Props) {
 
   const port = (id: string, x: number, y: number, src: boolean, connected: boolean, on: boolean, name: string) => (
     <g
-      class={`port ${src ? 'src' : 'sink'}${b.busPort(id) ? ' bus' : ''}${connected ? ' linked' : ''}${on ? ' on' : ''}${b.active === id ? ' active' : ''}`}
+      class={`port ${src ? 'src' : 'sink'}${b.busPort(id) ? ' bus' : ''}${connected ? ' linked' : ''}${on ? ' on' : ''}${b.active === id ? ' active' : ''}${b.portState(id)}`}
       data-kind="port"
       data-port={id}
+      data-net={src ? id : b.drivers.get(id)}
       transform={`translate(${x},${y})`}
       tabindex={0}
       role="button"
@@ -333,7 +334,7 @@ export function BoardReal2D({ editor, expected, topInset = 0 }: Props) {
     }
     const insulated = style === 'breadboard' || style === 'bench';
     const offStroke = insulated ? netColor(w.from) : undefined;
-    const wireCls = `wire${bus !== undefined ? ' bus' : ''}${on ? ' on' : ''}${selected ? ' sel' : ''}${live ? '' : ' idle'}${front ? ' front' : ''}`;
+    const wireCls = `wire${bus !== undefined ? ' bus' : ''}${on ? ' on' : ''}${selected ? ' sel' : ''}${live ? '' : ' idle'}${front ? ' front' : ''}${b.hiNet === w.from ? ' net-hi' : ''}`;
     if (style === 'pcb') {
       // Barcha SMD 000 ko'priklar hamma simlardan keyin ustki qatlamda chiziladi — hech bir sim ustidan kesib o'tmaydi.
       b.routed.hops[i].forEach((pts, segIdx) => {
@@ -386,6 +387,7 @@ export function BoardReal2D({ editor, expected, topInset = 0 }: Props) {
         class={wireCls}
         data-kind="wire"
         data-index={i}
+        data-net={w.from}
       >
         <path class="wire-hit" d={d} />
         {/* Ko'prik ostidagi yumshoq radial soya — pastki simga choksiz 3D balandlik beradi */}
@@ -434,6 +436,8 @@ export function BoardReal2D({ editor, expected, topInset = 0 }: Props) {
         onPointerMove={b.onMove}
         onPointerUp={b.onUp}
         onPointerCancel={b.onUp}
+        onPointerOver={b.onOver}
+        onPointerLeave={b.onLeave}
         onWheel={b.onWheel}
         onContextMenu={(e) => e.preventDefault()}
       >
@@ -669,7 +673,7 @@ export function BoardReal2D({ editor, expected, topInset = 0 }: Props) {
                 <g key={`${net}@${at.x},${at.y}`} pointer-events="none">
                   <circle class="real-pad-ring" cx={at.x} cy={at.y} r={6.6} />
                   <circle class="real-ic-pad" cx={at.x} cy={at.y} r={5.4} fill="url(#r-pad-grad)" />
-                  <circle class={`wire-dot${on ? ' on' : ''}${live ? '' : ' idle'}`} cx={at.x} cy={at.y} r={3.5} />
+                  <circle class={`wire-dot${on ? ' on' : ''}${live ? '' : ' idle'}${b.hiNet === net ? ' net-hi' : ''}`} cx={at.x} cy={at.y} r={3.5} />
                   <circle class="real-dot-shine" cx={at.x - 1.1} cy={at.y - 1.1} r={1.1} />
                 </g>
               );
@@ -949,7 +953,7 @@ export function BoardReal2D({ editor, expected, topInset = 0 }: Props) {
             );
           })}
 
-          {b.ghost.value && <path class="wire-ghost" d={wirePath(b.ghost.value.a, b.ghost.value.b)} />}
+          {b.ghost.value && <path class={`wire-ghost${b.snapTarget ? ' snapped' : ''}`} d={wirePath(b.ghost.value.a, b.ghost.value.b)} />}
 
           {deleteAt && (
             <g

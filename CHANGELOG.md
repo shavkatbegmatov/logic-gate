@@ -5,6 +5,11 @@ O'yinchilar uchun sodda tilda. O'yinning o'zida: Sozlamalar → «Yangiliklar».
 
 Versiya raqami: yangi imkoniyat — o'rta raqam (2.1.0), tuzatish — oxirgi (2.0.1), katta o'zgarish — birinchi (3.0.0).
 
+## 2.36.0 — 2026-12-18
+
+- Sim ulashda faqat mos portlar magnit bilan yoritiladi va tortilgan sim portga yaqinlashganda avtomatik yopishadi; sichqoncha bilan sim ustiga borganda butun tarmoq ajralib ko'rinadi.
+- Haqiqat jadvalida va mobil «Jadval» tugmasida jonli to'g'ri qatorlar hisoblagichi (N/M ✓), yig'iladigan «Elementlar» ro'yxati hamda kompyuterda 1–9, R, F va ? klaviatura tugmalari qo'shildi.
+
 ## 2.35.0 — 2026-12-18
 
 - Maydonda sxema yig'ish jarayonida jonli yulduz prognozi (★★★ / ★★☆ / ★☆☆) qo'shildi — maqsadga nisbatan nechta yulduz olishingiz darhol ko'rinadi.

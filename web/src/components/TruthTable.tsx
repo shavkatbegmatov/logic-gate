@@ -18,14 +18,49 @@ interface Props {
 
 const cell = (v: number | null) => (v === null ? '?' : String(v));
 
+/** Nechta qator to'g'ri, nechta xato ekanini sanaydi (jadval va mobil badge uchun). */
+export function truthScore(
+  rows: (number | null)[][],
+  outputs: string[],
+  target: Record<string, string>,
+): { pass: number; fail: number; total: number } {
+  let pass = 0;
+  let fail = 0;
+  for (let r = 0; r < rows.length; r++) {
+    const got = rows[r];
+    const exp = outputs.map((o) => Number(target[o][r]));
+    if (exp.some((v, i) => got[i] !== null && got[i] !== v)) fail++;
+    else if (got.every((g) => g !== null)) pass++;
+  }
+  return { pass, fail, total: rows.length };
+}
+
 export function TruthTable({ inputs, outputs, rows, target, current, onRow, buses }: Props) {
   const n = inputs.length;
   const ins = pinGroups(inputs, buses);
   const outs = pinGroups(outputs, buses);
+  const score = target ? truthScore(rows, outputs, target) : null;
   // Shina ustuni: son (bitlar emas) — «one» rangi 0 dan boshqa qiymatda.
   const cls = (v: number | null, bus: boolean, base = '') => `${base}${v ? ' one' : ''}${bus ? ' num' : ''}`.trim();
   return (
     <div class="truth-wrap">
+      {score && (
+        <div class="truth-head">
+          <span class="truth-title">{t.play.table}</span>
+          <span
+            class={`truth-score${score.pass === score.total ? ' good' : score.fail > 0 ? ' bad' : ''}`}
+            aria-live="polite"
+          >
+            {score.pass}/{score.total} ✓
+          </span>
+          <div class="truth-bar" aria-hidden="true">
+            <div
+              class={`truth-bar-fill${score.pass === score.total ? ' good' : ''}`}
+              style={{ width: `${score.total ? (score.pass / score.total) * 100 : 0}%` }}
+            />
+          </div>
+        </div>
+      )}
       <table class="truth">
         <thead>
           {target && (

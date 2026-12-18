@@ -40,6 +40,8 @@ export function useBoard2D(editor: Editor, expected?: number[] | null, topInset 
   const moving = useSignal(false);
   const wheelTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const wiring = useSignal<string | null>(null);
+  const snapTarget = useSignal<string | null>(null);
+  const hoverNet = useSignal<string | null>(null);
 
   useEffect(() => {
     const el = wrapRef.current!;
@@ -65,6 +67,7 @@ export function useBoard2D(editor: Editor, expected?: number[] | null, topInset 
       // yozilmay qolardi va keyingi sudrash uni ustidan yozib, «bekor qilish» qaytara olmasdi.
       if (drag.current?.kind === 'gate') editor.endDrag();
       drag.current = null;
+      snapTarget.value = null;
     };
   }, [editor, topInset]);
 
@@ -98,6 +101,10 @@ export function useBoard2D(editor: Editor, expected?: number[] | null, topInset 
     }
     return best;
   };
+
+  const portWidth = (id: string, gm: Map<string, Gate>) => portGroup(id, gm, editor.spec.value.buses)?.ports.length ?? 1;
+  const canPair = (a: string, b: string, gm: Map<string, Gate>) =>
+    a !== b && isSourcePort(a) !== isSourcePort(b) && portWidth(a, gm) === portWidth(b, gm);
 
   const targetOf = (e: PointerEvent) => (e.target as Element).closest('[data-kind]');
 
@@ -140,6 +147,7 @@ export function useBoard2D(editor: Editor, expected?: number[] | null, topInset 
       if (drag.current?.kind === 'gate') editor.endDrag();
       ghost.value = null;
       wiring.value = null;
+      snapTarget.value = null;
       const [a, b] = [...pointers.current.values()];
       drag.current = { kind: 'pinch', dist: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
       return;
@@ -192,7 +200,11 @@ export function useBoard2D(editor: Editor, expected?: number[] | null, topInset 
     } else if (d.kind === 'wire') {
       const gates = new Map(editor.circuit.value.gates.map((g) => [g.id, g]));
       const a = portPoint(d.port, gates, editor.layout.value);
-      if (a) ghost.value = { a, b: editor.toWorld(p.x, p.y) };
+      const cand = nearestPort(p, e, false);
+      const snapped = cand && canPair(d.port, cand, gates) ? cand : null;
+      snapTarget.value = snapped;
+      const b = (snapped && portPoint(snapped, gates, editor.layout.value)) || editor.toWorld(p.x, p.y);
+      if (a) ghost.value = { a, b };
       wiring.value = d.port;
     } else if (d.kind === 'pan') {
       editor.pan(p.x - d.lx, p.y - d.ly);
@@ -222,6 +234,7 @@ export function useBoard2D(editor: Editor, expected?: number[] | null, topInset 
     } else if (d.kind === 'wire') {
       ghost.value = null;
       wiring.value = null;
+      snapTarget.value = null;
       if (!d.moved) {
         tapPort(d.port);
       } else {
@@ -317,6 +330,15 @@ export function useBoard2D(editor: Editor, expected?: number[] | null, topInset 
     editor.zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), p.x, p.y);
   };
 
+  const onOver = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse' || moving.value) return;
+    const net = (e.target as Element | null)?.closest('[data-net]')?.getAttribute('data-net') ?? null;
+    if (hoverNet.value !== net) hoverNet.value = net;
+  };
+  const onLeave = () => {
+    if (hoverNet.value !== null) hoverNet.value = null;
+  };
+
   // ── Umumiy chizish ma'lumotlari ────────────────────────────
   const { gates, wires } = editor.circuit.value;
   const lay = editor.layout.value;
@@ -331,6 +353,12 @@ export function useBoard2D(editor: Editor, expected?: number[] | null, topInset 
   const highlight = editor.highlight.value;
   const active = wiring.value ?? pending;
   const targetClass = active ? (isSourcePort(active) ? 'want-sink' : 'want-src') : '';
+  const hiNet = !moving.value && !active ? hoverNet.value : null;
+  const portState = (id: string): string => {
+    if (!active || id === active) return '';
+    if (snapTarget.value === id) return ' compat snap';
+    return canPair(active, id, gmap) ? ' compat' : ' incompat';
+  };
 
   const wave = editor.wave.value;
   const depth = wave === null ? null : depths(editor.compiled.value);
@@ -388,6 +416,9 @@ export function useBoard2D(editor: Editor, expected?: number[] | null, topInset 
     ghost,
     moving,
     active,
+    snapTarget: snapTarget.value,
+    hiNet,
+    portState,
     targetClass,
     gates,
     wires,
@@ -426,6 +457,8 @@ export function useBoard2D(editor: Editor, expected?: number[] | null, topInset 
     onMove,
     onUp,
     onWheel,
+    onOver,
+    onLeave,
     onPortKey,
     onGateKey,
     onPinKey,

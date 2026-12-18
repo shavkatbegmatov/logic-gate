@@ -48,11 +48,11 @@ export function Palette({ editor, gates }: Props) {
   const showCode = activeBoardMode.value !== 'schematic' && isAaaTheme(activeTheme.value);
   return (
     <div class="palette" role="toolbar" aria-label={t.play.allowed}>
-      {gates.map((type) => (
+      {gates.map((type, i) => (
         <button
           key={type}
           class="palette-item"
-          title={`${type} — ${t.gates[type].name}: ${t.gates[type].text}`}
+          title={`${type} — ${t.gates[type].name}: ${t.gates[type].text}${i < 9 ? ` (${i + 1})` : ''}`}
           onPointerDown={onDown(type)}
           onPointerMove={onMove}
           onPointerUp={onUp}
@@ -64,6 +64,7 @@ export function Palette({ editor, gates }: Props) {
             }
           }}
         >
+          {i < 9 && <kbd class="palette-key" aria-hidden="true">{i + 1}</kbd>}
           <GateIcon type={type} size={44} />
           <span class="palette-name">{type}</span>
           <span class="palette-sub">{t.gates[type].name}</span>

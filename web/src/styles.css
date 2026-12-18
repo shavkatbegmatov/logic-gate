@@ -2354,6 +2354,7 @@ p.join-or {
 }
 
 .palette-item {
+  position: relative;
   flex: none;
   min-width: 72px;
   display: flex;
@@ -2375,6 +2376,28 @@ p.join-or {
 
 .palette-item:hover {
   background: var(--raise);
+  border-color: var(--edge-strong);
+}
+
+.palette-key {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--bg2);
+  font: 600 9.5px var(--mono);
+  line-height: 1;
+  color: var(--dim);
+  opacity: 0.7;
+  pointer-events: none;
+  transition: opacity 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.palette-item:hover .palette-key {
+  opacity: 1;
+  color: var(--accent);
   border-color: var(--edge-strong);
 }
 
@@ -2467,6 +2490,24 @@ p.join-or {
   stroke-width: 2.5;
   stroke-dasharray: 6 5;
   pointer-events: none;
+}
+
+.wire-ghost.snapped {
+  stroke-width: 3.4;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 6px rgba(var(--sel-rgb), 0.65));
+}
+
+.wire.net-hi .wire-line {
+  stroke-width: calc(var(--trace-w) + 1.6px);
+  filter: drop-shadow(0 0 5px rgba(var(--sel-rgb), 0.72));
+}
+
+.wire-dot.net-hi {
+  fill: var(--sel);
+  transform: scale(1.25);
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 .gate-hit {
@@ -2579,10 +2620,25 @@ p.join-or {
   transform: scale(1.45);
 }
 
-.want-sink .port.sink:not(.linked) .port-dot,
-.want-src .port.src .port-dot {
+.port.compat:not(.linked) .port-dot,
+.port.compat.src .port-dot {
   stroke: var(--sel);
-  animation: port-glow 0.8s ease-in-out infinite alternate;
+  transform: scale(1.16);
+  animation: port-glow 0.75s ease-in-out infinite alternate;
+}
+
+.port.snap .port-dot {
+  fill: var(--sel);
+  stroke: var(--pulse);
+  stroke-width: 3;
+  transform: scale(1.55);
+  filter: drop-shadow(0 0 8px rgba(var(--sel-rgb), 0.85));
+  animation: none;
+}
+
+.port.incompat {
+  opacity: 0.34;
+  transition: opacity 0.14s ease;
 }
 
 .port-hit:hover + .port-dot {
@@ -4069,6 +4125,28 @@ p.join-or {
   stroke: var(--lamp-on-stroke);
 }
 
+.board-real .port.active .port-dot {
+  fill: var(--sel);
+  stroke: var(--pulse);
+  transform: scale(1.45);
+}
+
+.board-real .port.compat:not(.linked) .port-dot,
+.board-real .port.compat.src .port-dot {
+  stroke: var(--sel);
+  transform: scale(1.16);
+  animation: port-glow 0.75s ease-in-out infinite alternate;
+}
+
+.board-real .port.snap .port-dot {
+  fill: var(--sel);
+  stroke: var(--pulse);
+  stroke-width: 3;
+  transform: scale(1.55);
+  filter: drop-shadow(0 0 8px rgba(var(--sel-rgb), 0.85));
+  animation: none;
+}
+
 /* ── 3D Real maydon (WebGL) ────────────────────────────── */
 .board-3d-wrap {
   position: absolute;
@@ -4352,9 +4430,165 @@ p.join-or {
   white-space: pre-wrap;
 }
 
+.gate-list-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.gate-list-head::-webkit-details-marker {
+  display: none;
+}
+
+.gate-list-head::after {
+  content: '▸';
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--dim);
+  transition: transform 0.16s ease;
+}
+
+.gate-list[open] > .gate-list-head::after {
+  transform: rotate(90deg);
+}
+
+.gate-list-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: var(--panel);
+  font: 600 11px var(--mono);
+  color: var(--muted);
+}
+
+.gate-list-body {
+  margin-top: 4px;
+}
+
 /* ── Haqiqat jadvali ───────────────────────────────────── */
 .truth-wrap {
   overflow-x: auto;
+}
+
+.truth-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 8px;
+  margin-bottom: 6px;
+}
+
+.truth-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.truth-score {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: var(--panel);
+  font: 600 11.5px var(--mono);
+  color: var(--muted);
+}
+
+.truth-score.good {
+  border-color: color-mix(in srgb, var(--good) 45%, var(--edge));
+  background: color-mix(in srgb, var(--good) 14%, var(--panel));
+  color: var(--good);
+}
+
+.truth-score.bad {
+  border-color: rgba(var(--bad-rgb), 0.45);
+  background: rgba(var(--bad-rgb), 0.12);
+  color: var(--bad);
+}
+
+.truth-bar {
+  grid-column: 1 / -1;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.truth-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+  transition: width 0.22s ease, background 0.2s ease;
+}
+
+.truth-bar-fill.good {
+  background: var(--good);
+}
+
+.tbl-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: var(--bg2);
+  font: 700 11px var(--mono);
+  color: var(--muted);
+}
+
+.tbl-badge.good {
+  border-color: color-mix(in srgb, var(--good) 45%, var(--edge));
+  background: color-mix(in srgb, var(--good) 14%, var(--bg2));
+  color: var(--good);
+}
+
+.tbl-badge.bad {
+  border-color: rgba(var(--bad-rgb), 0.45);
+  background: rgba(var(--bad-rgb), 0.12);
+  color: var(--bad);
+}
+
+.modal.modal-keys {
+  text-align: left;
+}
+
+.modal-keys h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  text-align: center;
+}
+
+.keys-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 14px;
+  align-items: center;
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.keys-grid dt {
+  margin: 0;
+}
+
+.keys-grid dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+.keys-grid kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--edge);
+  background: var(--panel);
+  font: 600 11.5px var(--mono);
+  color: var(--text);
+  white-space: nowrap;
 }
 
 .truth {
@@ -5762,8 +5996,16 @@ button.task-level:hover {
     padding: 0 14px;
   }
 
+  .actions .table-toggle {
+    flex: 1.25;
+    gap: 5px;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+
   .actions .check {
-    flex: 2;
+    flex: 1.55;
+    padding: 0 10px;
     min-width: 0;
   }
 
@@ -6556,4 +6798,11 @@ body:has(.stage.has-check) .toast {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--sel);
+}
+
+@media (max-width: 820px), (hover: none), (orientation: landscape) and (max-height: 480px) {
+  .palette-key,
+  .shortcuts-btn {
+    display: none;
+  }
 }
