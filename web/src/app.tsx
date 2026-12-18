@@ -13,12 +13,12 @@ import './achievements';
 import { DailyScreen } from './screens/DailyScreen';
 import { Home } from './screens/Home';
 import { lazy } from './components/lazy';
-import { ClassScreen } from './screens/ClassScreen';
 import { LevelScreen } from './screens/LevelScreen';
-import { LevelsScreen } from './screens/LevelsScreen';
 import { syncProgress } from './sync';
 
 // Kam ochiladigan ekranlar — alohida bo'lakda (components/lazy.tsx).
+const LevelsScreen = lazy(() => import('./screens/LevelsScreen').then((m) => m.LevelsScreen));
+const ClassScreen = lazy(() => import('./screens/ClassScreen').then((m) => m.ClassScreen));
 const LessonScreen = lazy(() => import('./screens/LessonScreen').then((m) => m.LessonScreen));
 const CertificateScreen = lazy(() => import('./screens/CertificateScreen').then((m) => m.CertificateScreen));
 const TeacherScreen = lazy(() => import('./screens/TeacherScreen').then((m) => m.TeacherScreen));

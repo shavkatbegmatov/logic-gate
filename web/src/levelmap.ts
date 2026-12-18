@@ -48,3 +48,14 @@ export function markMapSeen(ids: string[]) {
   mapSeen.value = next;
   save(KEY, next);
 }
+
+/** Yulduzlar ulushiga qarab kampaniya darajasi indeksi (0..4). */
+export function campaignRankIndex(stars: number, maxStars: number): number {
+  if (maxStars <= 0 || stars <= 0) return 0;
+  const ratio = stars / maxStars;
+  if (ratio >= 0.95) return 4;
+  if (ratio >= 0.7) return 3;
+  if (ratio >= 0.4) return 2;
+  if (ratio >= 0.15) return 1;
+  return 0;
+}

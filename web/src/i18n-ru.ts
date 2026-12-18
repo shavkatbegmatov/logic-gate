@@ -65,6 +65,13 @@ export const ru: Dict = {
     title: 'Уровни',
     locked: (need: number, have: number) => `Откроется при ${need} ★ (у вас ${have} ★)`,
     chapterStars: (n: number, max: number) => `${n} / ${max} ★`,
+    solvedLabel: 'Решено',
+    starsLabel: 'Звёзды',
+    perfectLabel: '3 ★ идеально',
+    continueBtn: 'Продолжить',
+    jumpLabel: 'Быстрый переход по разделам',
+    optimizeHint: 'Можно улучшить до 3 ★',
+    ranks: ['Новичок', 'Техник', 'Инженер', 'Ведущий инженер', 'Архитектор'],
   },
 
   play: {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mapCell, mapColumns, markMapSeen, mapSeen } from './levelmap';
+import { campaignRankIndex, mapCell, mapColumns, markMapSeen, mapSeen } from './levelmap';
 
 describe('darajalar xaritasi', () => {
   it("ustunlar: sig'adiganining eng kattasi, qatorlar to'la", () => {
@@ -38,5 +38,16 @@ describe('darajalar xaritasi', () => {
     markMapSeen(['b1', 'b2']);
     markMapSeen(['b2', 'b3']);
     expect(mapSeen.value).toEqual(['b1', 'b2', 'b3']);
+  });
+
+  it("kampaniya unvoni yulduz ulushiga qarab to'g'ri hisoblanadi", () => {
+    expect(campaignRankIndex(0, 216)).toBe(0);
+    expect(campaignRankIndex(31, 216)).toBe(0);
+    expect(campaignRankIndex(33, 216)).toBe(1);
+    expect(campaignRankIndex(87, 216)).toBe(2);
+    expect(campaignRankIndex(152, 216)).toBe(3);
+    expect(campaignRankIndex(206, 216)).toBe(4);
+    expect(campaignRankIndex(216, 216)).toBe(4);
+    expect(campaignRankIndex(10, 0)).toBe(0);
   });
 });

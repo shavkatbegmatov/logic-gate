@@ -36,6 +36,18 @@ export function headline(seen: string | null, list: Release[] = CHANGELOG): Rele
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.37.0',
+    date: '2026-12-18',
+    uz: [
+      "Darajalar xaritasining tepasida umumiy ustalik paneli (yechilgan darajalar, yulduzlar, 3 ★ mukammal yechimlar va muhandislik unvoni) hamda 1–12 bo'limlarga tezkor o'tish paneli qo'shildi.",
+      "Har bir bo'limga progress chizig'i, yechilgan daraja plitkalariga ishlatilgan/maqsad elementlar nisbati va 1–2 ★ darajalarda yaxshilash belgisi qo'shildi.",
+    ],
+    ru: [
+      'На карте уровней добавлена панель общего мастерства (решённые уровни, звёзды, идеальные 3 ★ и инженерный ранг) и закреплённая полоса быстрого перехода по разделам 1–12.',
+      'У каждого раздела появилась шкала прогресса, на пройденных плитках показывается счётчик элементов и метка для уровней с 1–2 ★, которые можно улучшить.',
+    ],
+  },
+  {
     version: '2.36.0',
     date: '2026-12-18',
     uz: [

@@ -5,6 +5,11 @@ O'yinchilar uchun sodda tilda. O'yinning o'zida: Sozlamalar → «Yangiliklar».
 
 Versiya raqami: yangi imkoniyat — o'rta raqam (2.1.0), tuzatish — oxirgi (2.0.1), katta o'zgarish — birinchi (3.0.0).
 
+## 2.37.0 — 2026-12-18
+
+- Darajalar xaritasining tepasida umumiy ustalik paneli (yechilgan darajalar, yulduzlar, 3 ★ mukammal yechimlar va muhandislik unvoni) hamda 1–12 bo'limlarga tezkor o'tish paneli qo'shildi.
+- Har bir bo'limga progress chizig'i, yechilgan daraja plitkalariga ishlatilgan/maqsad elementlar nisbati va 1–2 ★ darajalarda yaxshilash belgisi qo'shildi.
+
 ## 2.36.0 — 2026-12-18
 
 - Sim ulashda faqat mos portlar magnit bilan yoritiladi va tortilgan sim portga yaqinlashganda avtomatik yopishadi; sichqoncha bilan sim ustiga borganda butun tarmoq ajralib ko'rinadi.

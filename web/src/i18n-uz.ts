@@ -70,6 +70,13 @@ export const uz = {
     title: 'Darajalar',
     locked: (need: number, have: number) => `Ochilishi uchun ${need} ★ kerak (sizda ${have} ★)`,
     chapterStars: (n: number, max: number) => `${n} / ${max} ★`,
+    solvedLabel: 'Yechilgan',
+    starsLabel: 'Yulduzlar',
+    perfectLabel: '3 ★ mukammal',
+    continueBtn: 'Davom etish',
+    jumpLabel: "Bo'limlarga tez o'tish",
+    optimizeHint: '3 ★ uchun yaxshilash mumkin',
+    ranks: ['Shogird', 'Texnik', 'Muhandis', 'Bosh muhandis', 'Arxitektor'],
   },
 
   play: {
