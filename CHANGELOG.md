@@ -5,6 +5,11 @@ O'yinchilar uchun sodda tilda. O'yinning o'zida: Sozlamalar → «Yangiliklar».
 
 Versiya raqami: yangi imkoniyat — o'rta raqam (2.1.0), tuzatish — oxirgi (2.0.1), katta o'zgarish — birinchi (3.0.0).
 
+## 2.35.0 — 2026-12-18
+
+- Maydonda sxema yig'ish jarayonida jonli yulduz prognozi (★★★ / ★★☆ / ★☆☆) qo'shildi — maqsadga nisbatan nechta yulduz olishingiz darhol ko'rinadi.
+- Daraja yechilganda maydon energiya chaqnashi hamda tovushga sinxronlangan yulduz animatsiyasi, uchqunlar va elementlar samaradorlik shkalasi bilan yangi g'alaba oynasi qo'shildi.
+
 ## 2.34.6 — 2026-12-16
 
 - O'yinning istalgan sahifasidan yuqori paneldagi Sozlamalar tugmasi orqali til, mavzu va boshqa sozlamalarga o'tish hamda Orqaga bosilganda sxemani yo'qotmasdan aynan o'sha sahifaga qaytish imkoniyati qo'shildi.

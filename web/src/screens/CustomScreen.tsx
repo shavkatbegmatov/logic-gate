@@ -1,11 +1,11 @@
 import { useSignal } from '@preact/signals';
-import { useEffect, useMemo } from 'preact/hooks';
-import { sfx } from '../audio';
+import { useMemo } from 'preact/hooks';
 import { Editor } from '../board/editor';
 import { outputColumn } from '../board/geometry';
 import { GateIntro } from '../components/GateIntro';
 import { ShareButtons } from '../components/ShareButtons';
-import { Modal, Stars, TopBar } from '../components/ui';
+import { VictoryHero } from '../components/VictoryHero';
+import { Modal, TopBar } from '../components/ui';
 import { customLevel, customStore, decodePuzzle, recordCustom, type CustomPuzzle } from '../custom';
 import { t } from '../i18n';
 import { go } from '../router';
@@ -88,21 +88,17 @@ function Success({ level, code, result, onAgain }: { level: Level; code: string;
   const best = customStore.value.solved[level.id] ?? result;
   const title = level.title === t.custom.untitled ? '' : level.title;
 
-  useEffect(() => {
-    for (let i = 0; i < result.stars; i++) setTimeout(() => sfx.star(i), 350 + i * 180);
-  }, []);
-
   return (
-    <Modal onClose={onAgain}>
-      <h2 class="success-title">{t.custom.solved}</h2>
-      <Stars n={result.stars} size="lg" />
-      <p>{t.custom.gates(result.gates, level.goal)}</p>
-      {result.gates < level.goal ? (
-        <p class="good">{t.custom.beatAuthor}</p>
-      ) : (
-        result.stars < 3 && <p class="muted">{t.success.tryFewer(level.goal)}</p>
-      )}
-      {result.improved && result.prevGates !== undefined && <p class="good">{t.success.improved}</p>}
+    <Modal onClose={onAgain} class="modal-victory">
+      <VictoryHero
+        title={t.custom.solved}
+        stars={result.stars}
+        gates={result.gates}
+        goal={level.goal}
+        gatesLabel={t.custom.gates(result.gates, level.goal)}
+        beatAuthor={result.gates < level.goal}
+        improved={result.improved && result.prevGates !== undefined}
+      />
       <ShareButtons
         text={t.custom.resultText(title, '★'.repeat(best.stars) + '☆'.repeat(3 - best.stars), best.gates, level.goal)}
         path={`#/p/${code}`}

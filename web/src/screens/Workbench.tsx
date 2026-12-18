@@ -16,7 +16,7 @@ import { TruthTable } from '../components/TruthTable';
 import { ViewTools } from '../components/ViewTools';
 import { Icon, TopBar } from '../components/ui';
 import { t } from '../i18n';
-import { check, depths, expected, machineOut, machineReplay, type SimError } from '../sim/sim';
+import { check, depths, expected, machineOut, machineReplay, starsFor, type SimError } from '../sim/sim';
 import { hasMemory, type Circuit, type Level } from '../sim/types';
 import { instantCheck } from '../theme';
 import { useEditorKeys } from './useEditorKeys';
@@ -92,6 +92,8 @@ export function Workbench({ level, editor, title, sub, onBack, onSolved, topInse
   const stripNote = useSignal<string | null>(null);
   /** Ketma-ket tekshiruvda birinchi ko'rsatilgan taktning raqami (uzun ketma-ketlikda oxirgilari). */
   const stripOffset = useSignal(0);
+  const celebrating = useSignal(false);
+  const mounted = useRef(true);
   const solvedRef = useRef(onSolved);
   solvedRef.current = onSolved;
   // Joriy tekshiruv: skip — oxiriga sakrash, dead — ekran yopildi.
@@ -117,6 +119,8 @@ export function Workbench({ level, editor, title, sub, onBack, onSolved, topInse
 
   useEffect(
     () => () => {
+      mounted.current = false;
+      celebrating.value = false;
       clearTimeout(hideTimer.current);
       if (run.current) run.current.dead = true;
       editor.wave.value = null;
@@ -254,7 +258,21 @@ export function Workbench({ level, editor, title, sub, onBack, onSolved, topInse
     explain(t.play.seqWrong(trace.length, names));
   };
 
+  const celebrateAndSolve = async (circuit: Circuit, gates: number, stars: number) => {
+    sfx.success();
+    if (!instantCheck()) {
+      celebrating.value = true;
+      editor.busy.value = true;
+      await sleep(360);
+      editor.busy.value = false;
+      celebrating.value = false;
+      if (!mounted.current) return;
+    }
+    solvedRef.current({ circuit, gates, stars });
+  };
+
   const runCheck = async () => {
+    if (celebrating.value) return;
     if (run.current) {
       run.current.skip = true;
       return;
@@ -279,8 +297,7 @@ export function Workbench({ level, editor, title, sub, onBack, onSolved, topInse
         finishSeq(trace);
         return;
       }
-      sfx.success();
-      solvedRef.current({ circuit, gates: res.gates, stars: res.stars });
+      await celebrateAndSolve(circuit, res.gates, res.stars);
       return;
     }
     const wrongRows = res.ok ? [] : 'wrongRows' in res ? res.wrongRows : [];
@@ -290,8 +307,7 @@ export function Workbench({ level, editor, title, sub, onBack, onSolved, topInse
       finish(wrongRows);
       return;
     }
-    sfx.success();
-    solvedRef.current({ circuit, gates: res.gates, stars: res.stars });
+    await celebrateAndSolve(circuit, res.gates, res.stars);
   };
 
   useEffect(() => {
@@ -313,6 +329,9 @@ export function Workbench({ level, editor, title, sub, onBack, onSolved, topInse
   const rows = editor.table.value;
   const row = editor.row.value;
   const used = editor.shape.value.gates;
+  const liveStars = used ? starsFor(level.goal, used) : 3;
+  const parTier = !used ? 'idle' : liveStars === 3 ? 'par3' : liveStars === 2 ? 'par2' : 'par1';
+  const parHint = t.play.parHint(level.goal, level.goal + 2);
   const seq = level.seq;
   const history = editor.history.value;
   // Ketma-ket masala: to'liq tekshiruv arzon (bir necha holat), shuning uchun har o'zgarishda.
@@ -344,13 +363,21 @@ export function Workbench({ level, editor, title, sub, onBack, onSolved, topInse
       </TopBar>
 
       <div class="play-body">
-        <div class={`stage${states ? ' has-check' : ''}`}>
+        <div class={`stage${states ? ' has-check' : ''}${celebrating.value ? ' celebrating' : ''}`}>
           <Board editor={editor} expected={want} topInset={topInset} />
+          {celebrating.value && <div class="stage-burst" aria-hidden="true" />}
           <ViewTools />
           <button class="task-strip" onClick={() => (showSide.value = !showSide.value)}>
             <span class="task-text">{level.task}</span>
-            <span class={`count${used && used <= level.goal ? ' good' : ''}`}>
-              {used}/{level.goal}
+            <span class={`task-par ${parTier}`} aria-label={t.play.parLabel(liveStars)}>
+              <span class={`count${parTier === 'par3' ? ' good' : ''}`}>
+                {used}/{level.goal}
+              </span>
+              <span class="par-stars mini" aria-hidden="true">
+                {[0, 1, 2].map((i) => (
+                  <span key={i} class={i < liveStars ? 'pstar on' : 'pstar'}>★</span>
+                ))}
+              </span>
             </span>
           </button>
           {banner}
@@ -379,9 +406,16 @@ export function Workbench({ level, editor, title, sub, onBack, onSolved, topInse
             <h2>{t.play.task}</h2>
             {story && <p class="story-hint">{story}</p>}
             <p>{level.task}</p>
-            <div class="meta">
+            <div class={`meta par-meta ${parTier}`} title={parHint}>
               <span>{t.play.goal(level.goal)}</span>
-              <span class={used && used <= level.goal ? 'good' : ''}>{t.play.used(used)}</span>
+              <span class="par-right">
+                <span class={parTier === 'par3' ? 'good' : ''}>{t.play.used(used)}</span>
+                <span class={`par-stars ${parTier}`} aria-label={t.play.parLabel(liveStars)}>
+                  {[0, 1, 2].map((i) => (
+                    <span key={i} class={i < liveStars ? 'pstar on' : 'pstar'}>★</span>
+                  ))}
+                </span>
+              </span>
             </div>
             <HintPanel level={level} editor={editor} onPlaced={() => (showSide.value = false)} />
           </section>

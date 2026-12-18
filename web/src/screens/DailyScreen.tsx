@@ -1,7 +1,6 @@
 import { useSignal } from '@preact/signals';
 import { useEffect, useMemo } from 'preact/hooks';
 import type { DailyInfo, DailySolveResult } from '../api';
-import { sfx } from '../audio';
 import { Editor } from '../board/editor';
 import { outputColumn } from '../board/geometry';
 import { GateIntro } from '../components/GateIntro';
@@ -9,7 +8,8 @@ import { SpreadChart } from '../components/SpreadChart';
 import { JoinForm } from '../components/JoinForm';
 import { RemindToggle } from '../components/RemindToggle';
 import { ShareButtons } from '../components/ShareButtons';
-import { Icon, Modal, Stars, TopBar } from '../components/ui';
+import { VictoryHero } from '../components/VictoryHero';
+import { Icon, Modal, TopBar } from '../components/ui';
 import {
   dailyHistory,
   dailyShareText,
@@ -169,17 +169,15 @@ function DailySuccess({ info, level, result, onAgain, onJoined }: {
   // Arxivdan ochilgan kechagi masala: hali qabul qilinadi, lekin matnlar «bugungi» emas.
   const past = info.day < today();
 
-  useEffect(() => {
-    for (let i = 0; i < result.stars; i++) setTimeout(() => sfx.star(i), 350 + i * 180);
-  }, []);
-
   return (
-    <Modal onClose={onAgain}>
-      <h2 class="success-title">{past ? t.daily.solvedPast : t.daily.solved}</h2>
-      <Stars n={result.stars} size="lg" />
-      <p>{t.success.gates(result.gates, level.goal)}</p>
-      {result.stars < 3 && <p class="muted">{t.success.tryFewer(level.goal)}</p>}
-      {result.improved && result.prevGates !== undefined && <p class="good">{t.success.improved}</p>}
+    <Modal onClose={onAgain} class="modal-victory">
+      <VictoryHero
+        title={past ? t.daily.solvedPast : t.daily.solved}
+        stars={result.stars}
+        gates={result.gates}
+        goal={level.goal}
+        improved={result.improved && result.prevGates !== undefined}
+      />
       {streak.value > 0 && (
         <p class="streak">
           <Icon name="flame" /> {t.daily.streak(streak.value)}
@@ -238,17 +236,15 @@ function DailySuccess({ info, level, result, onAgain, onJoined }: {
 function PracticeSuccess({ info, level, result, onAgain }: { info: DailyInfo; level: Level; result: Result; onAgain: () => void }) {
   const best = practiceHistory.value[info.day];
 
-  useEffect(() => {
-    for (let i = 0; i < result.stars; i++) setTimeout(() => sfx.star(i), 350 + i * 180);
-  }, []);
-
   return (
-    <Modal onClose={onAgain}>
-      <h2 class="success-title">{t.daily.solvedPast}</h2>
-      <Stars n={result.stars} size="lg" />
-      <p>{t.success.gates(result.gates, level.goal)}</p>
-      {result.stars < 3 && <p class="muted">{t.success.tryFewer(level.goal)}</p>}
-      {result.improved && result.prevGates !== undefined && <p class="good">{t.success.improved}</p>}
+    <Modal onClose={onAgain} class="modal-victory">
+      <VictoryHero
+        title={t.daily.solvedPast}
+        stars={result.stars}
+        gates={result.gates}
+        goal={level.goal}
+        improved={result.improved && result.prevGates !== undefined}
+      />
       {!result.improved && best && <p class="muted">{t.daily.practiceBest(best.gates)}</p>}
       {info.solvers > 0 && <p class="muted">{t.daily.thatDay(info.solvers, info.bestGates)}</p>}
       <p class="muted small">{t.daily.practice}</p>

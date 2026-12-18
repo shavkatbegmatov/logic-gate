@@ -1,7 +1,6 @@
 import { useSignal } from '@preact/signals';
 import { useEffect, useMemo } from 'preact/hooks';
 import type { SolveResult } from '../api';
-import { sfx } from '../audio';
 import { Editor } from '../board/editor';
 import { outputColumn } from '../board/geometry';
 import { GateIntro } from '../components/GateIntro';
@@ -9,7 +8,8 @@ import { lazy } from '../components/lazy';
 import { SpreadChart } from '../components/SpreadChart';
 import { JoinForm } from '../components/JoinForm';
 import { ShareButtons } from '../components/ShareButtons';
-import { Icon, Modal, Stars } from '../components/ui';
+import { VictoryHero } from '../components/VictoryHero';
+import { Icon, Modal } from '../components/ui';
 import { t } from '../i18n';
 import { chapterDone, lessonsRead } from '../lessons';
 import { chapterOf, chapters, levelById, levelNumber, levels, loadLevelDetails } from '../levels';
@@ -184,17 +184,15 @@ function SuccessModal({ level, result, onAgain, onJoined, onStory }: {
   const nextChapter = next && chapters.find((c) => c.id === next.chapter);
   const server = result.server;
 
-  useEffect(() => {
-    for (let i = 0; i < result.stars; i++) setTimeout(() => sfx.star(i), 350 + i * 180);
-  }, []);
-
   return (
-    <Modal onClose={onAgain}>
-      <h2 class="success-title">{t.success.title}</h2>
-      <Stars n={result.stars} size="lg" />
-      <p>{t.success.gates(result.gates, level.goal)}</p>
-      {result.stars < 3 && <p class="muted">{t.success.tryFewer(level.goal)}</p>}
-      {result.improved && result.prevGates !== undefined && <p class="good">{t.success.improved}</p>}
+    <Modal onClose={onAgain} class="modal-victory">
+      <VictoryHero
+        title={t.success.title}
+        stars={result.stars}
+        gates={result.gates}
+        goal={level.goal}
+        improved={result.improved && result.prevGates !== undefined}
+      />
 
       <div class="server-info">
         {profile.value ? (

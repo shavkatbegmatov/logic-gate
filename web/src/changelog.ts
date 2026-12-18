@@ -36,6 +36,18 @@ export function headline(seen: string | null, list: Release[] = CHANGELOG): Rele
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.35.0',
+    date: '2026-12-18',
+    uz: [
+      "Maydonda sxema yig'ish jarayonida jonli yulduz prognozi (★★★ / ★★☆ / ★☆☆) qo'shildi — maqsadga nisbatan nechta yulduz olishingiz darhol ko'rinadi.",
+      "Daraja yechilganda maydon energiya chaqnashi hamda tovushga sinxronlangan yulduz animatsiyasi, uchqunlar va elementlar samaradorlik shkalasi bilan yangi g'alaba oynasi qo'shildi.",
+    ],
+    ru: [
+      'Добавлен живой прогноз звёзд (★★★ / ★★☆ / ★☆☆) прямо во время сборки схемы — сразу видно, на сколько звёзд идёт решение.',
+      'Обновлено окно победы: импульс энергии на плате, синхронизированная со звуком анимация звёзд, искры и наглядная шкала эффективности элементов.',
+    ],
+  },
+  {
     version: '2.34.6',
     date: '2026-12-16',
     uz: [

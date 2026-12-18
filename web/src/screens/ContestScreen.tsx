@@ -10,7 +10,8 @@ import { contestDraft, localEnd, setContestDraft } from '../contest';
 import { Countdown, useNow } from '../components/Countdown';
 import { askConfirm } from '../components/Dialogs';
 import { GateIntro } from '../components/GateIntro';
-import { Icon, Modal, Stars, TopBar } from '../components/ui';
+import { VictoryHero } from '../components/VictoryHero';
+import { Icon, Modal, TopBar } from '../components/ui';
 import { t } from '../i18n';
 import { levelById, levelNumber } from '../levels';
 import { go } from '../router';
@@ -329,10 +330,14 @@ function ContestBoardPlay({ code, level, contestId, endsAt }: { code: string; le
         />
       )}
       {result.value && (
-        <Modal onClose={() => (result.value = null)}>
-          <h2 class="success-title">{t.contest.resultTitle}</h2>
-          <Stars n={result.value.stars} size="lg" />
-          <p>{t.success.gates(result.value.gates, level.goal)}</p>
+        <Modal onClose={() => (result.value = null)} class="modal-victory">
+          <VictoryHero
+            title={t.contest.resultTitle}
+            stars={result.value.stars}
+            gates={result.value.gates}
+            goal={level.goal}
+            improved={!!(result.value.server && !('error' in result.value.server) && result.value.server.improved)}
+          />
           <ContestResultText server={result.value.server} />
           <div class="modal-actions">
             <button class="btn" onClick={() => (result.value = null)}>
