@@ -59,6 +59,9 @@ export const ru: Dict = {
     heroOn: 'AND (И): оба входа 1 — на выходе тоже 1',
     guide: 'Справочник: логические элементы',
     guideUrl: '/ru/logicheskie-elementy/',
+    streakShort: (n: number) => `${n} дн.`,
+    dailyReady: 'Доступна',
+    dailyDoneShort: 'Решена',
   },
 
   chapters: {

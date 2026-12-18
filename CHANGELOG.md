@@ -5,6 +5,11 @@ O'yinchilar uchun sodda tilda. O'yinning o'zida: Sozlamalar → «Yangiliklar».
 
 Versiya raqami: yangi imkoniyat — o'rta raqam (2.1.0), tuzatish — oxirgi (2.0.1), katta o'zgarish — birinchi (3.0.0).
 
+## 2.38.0 — 2026-12-18
+
+- Bosh sahifadagi jonli AND sxemasi haqiqiy apparat ko'rinishiga o'tkazildi: metall SPDT tumblerlar, 5mm optik LED diod, 74HC08 mikrosxema va PCB detallari.
+- Bosh sahifaga yulduzlar, unvon, yechilgan darajalar va kunlik seriyani jamlagan ixcham progress paneli hamda butun o'yin bo'ylab sayqallangan oyna va tugma effektlari qo'shildi.
+
 ## 2.37.0 — 2026-12-18
 
 - Darajalar xaritasining tepasida umumiy ustalik paneli (yechilgan darajalar, yulduzlar, 3 ★ mukammal yechimlar va muhandislik unvoni) hamda 1–12 bo'limlarga tezkor o'tish paneli qo'shildi.

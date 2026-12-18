@@ -18,6 +18,7 @@ import { states } from '../achievements';
 import { dailyHistory, refreshDailyStatus, streak, todaySig } from '../daily';
 import { t } from '../i18n';
 import { switchLang } from '../lang-switch';
+import { campaignRankIndex } from '../levelmap';
 import { chapterLevels, chapters, levelNumber, levels, MAX_STARS } from '../levels';
 import { go, openSettings } from '../router';
 import { chapterStars, continueLevel, getDraft, profile, progress, settings, solvedCount, starsShortfall, totalStars } from '../state';
@@ -30,6 +31,7 @@ import { APP_VERSION, markNewsSeen, newsFor, seenVersion } from '../version';
 
 export function Home() {
   const started = solvedCount.value > 0;
+  const hasActivity = started || streak.value > 0 || !!dailyHistory.value[todaySig.value];
   useEffect(() => {
     refreshMyTasks();
     refreshDailyStatus();
@@ -63,6 +65,7 @@ export function Home() {
           </div>
           {/* Qolgan hammasi: bitta ro'yxat va vaqtinchalik xabarlar. */}
           <div class="home-more">
+            {hasActivity && <HomeMomentum />}
             {newsFor(started || !!profile.value) && <NewsBanner />}
             {canOfferInstall.value && !inTelegram && solvedCount.value >= 2 && <InstallBanner />}
             <div class="home-list">
@@ -117,8 +120,8 @@ function ContinueCard() {
       : t.home.chapter(index + 1, ch.title);
   return (
     <section class="continue-card">
+      <span class="continue-kicker">{head}</span>
       <h2 class="continue-title">{allDone ? t.home.allDone : `${levelNumber(level)}. ${level.title}`}</h2>
-      <p class="continue-chapter">{head}</p>
       {short && <p class="muted continue-hint">{t.home.improveHint}</p>}
       {!allDone && (
         <button class="continue-board" onClick={() => go(`level/${level.id}`)} aria-label={t.home.continue} tabIndex={-1}>
@@ -238,6 +241,43 @@ function MoveBanner() {
       <a class="btn primary" href={moveUrl()}>
         {t.migrate.button}
       </a>
+    </div>
+  );
+}
+
+/** O'yinchi faolligi: yulduzlar va unvon, yechilgan darajalar hamda kunlik masala holati. */
+function HomeMomentum() {
+  const stars = totalStars.value;
+  const solved = solvedCount.value;
+  const rankIdx = campaignRankIndex(stars, MAX_STARS);
+  const rankTitle = t.chapters.ranks[rankIdx] ?? t.chapters.ranks[0];
+  const done = !!dailyHistory.value[todaySig.value];
+  const days = streak.value;
+  return (
+    <div class="home-momentum">
+      <button type="button" class="mstat" onClick={() => go('levels')}>
+        <span class="mstat-top">
+          <Icon name={rankIdx >= 4 ? 'crown' : rankIdx >= 2 ? 'medal' : 'star'} />
+          <strong class="gold">{stars} ★</strong>
+        </span>
+        <span class="mstat-sub">{rankTitle}</span>
+      </button>
+      <button type="button" class="mstat" onClick={() => go('levels')}>
+        <span class="mstat-top">
+          <Icon name="levels" />
+          <strong>
+            {solved}/{levels.length}
+          </strong>
+        </span>
+        <span class="mstat-sub">{t.chapters.solvedLabel}</span>
+      </button>
+      <button type="button" class={`mstat${done ? ' done' : ' ready'}`} onClick={() => go('daily')}>
+        <span class="mstat-top">
+          <Icon name={days > 0 ? 'flame' : 'calendar'} />
+          <strong>{days > 0 ? t.home.streakShort(days) : done ? t.home.dailyDoneShort : t.home.dailyReady}</strong>
+        </span>
+        <span class="mstat-sub">{t.daily.home}</span>
+      </button>
     </div>
   );
 }

@@ -36,6 +36,18 @@ export function headline(seen: string | null, list: Release[] = CHANGELOG): Rele
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.38.0',
+    date: '2026-12-18',
+    uz: [
+      "Bosh sahifadagi jonli AND sxemasi haqiqiy apparat ko'rinishiga o'tkazildi: metall SPDT tumblerlar, 5mm optik LED diod, 74HC08 mikrosxema va PCB detallari.",
+      "Bosh sahifaga yulduzlar, unvon, yechilgan darajalar va kunlik seriyani jamlagan ixcham progress paneli hamda butun o'yin bo'ylab sayqallangan oyna va tugma effektlari qo'shildi.",
+    ],
+    ru: [
+      'Интерактивная схема AND на главной странице обновлена до реалистичного аппаратного вида: металлические тумблеры SPDT, оптический 5 мм LED, микросхема 74HC08 и детали печатной платы.',
+      'На главной появилась компактная панель прогресса (звёзды, ранг, решённые уровни и серия дня), а также доработаны глубина карточек, модальных окон и отклик кнопок.',
+    ],
+  },
+  {
     version: '2.37.0',
     date: '2026-12-18',
     uz: [

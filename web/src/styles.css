@@ -874,6 +874,8 @@ a.btn.primary {
   background: var(--accent);
   border-color: var(--accent);
   filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 var(--bevel-top), 0 6px 20px rgba(var(--accent-rgb), 0.34);
 }
 
 .btn.big {
@@ -1256,10 +1258,12 @@ p.join-or {
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition: background 0.14s, border-color 0.14s;
 }
 
 .player-chip:hover {
   background: var(--hover);
+  border-color: var(--edge-strong);
 }
 
 .player-chip-text {
@@ -1335,6 +1339,7 @@ p.join-or {
 .home-more {
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 14px;
 }
@@ -1380,12 +1385,97 @@ p.join-or {
   font-size: 13px;
   color: var(--dim);
   text-align: center;
+  transition: color 0.15s;
+}
+
+.hero-hint.on {
+  color: var(--good);
+  font-weight: 500;
+}
+
+.hero-silk {
+  font: 600 5.5px var(--mono);
+  fill: var(--muted);
+  opacity: 0.55;
+  letter-spacing: 0.08em;
+}
+
+.hero-sw-box {
+  fill: var(--gate-fill);
+  stroke: var(--edge);
+  stroke-width: 1;
+  transition: stroke 0.14s;
+}
+
+.hero-switch:hover .hero-sw-box {
+  stroke: var(--edge-strong);
+}
+
+.hero-switch.on .hero-sw-box {
+  stroke: var(--on);
+}
+
+.hero-switch:focus-visible .hero-sw-box {
+  stroke: var(--sel);
+  stroke-width: 2;
+}
+
+.hero-sw-name {
+  font: 700 9.5px var(--mono);
+  fill: var(--muted);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.hero-switch.on .hero-sw-name {
+  fill: var(--on);
+}
+
+.hero-sw-led {
+  fill: var(--lamp);
+  stroke: var(--knob-ink);
+  stroke-width: 0.6;
+  transition: fill 0.14s;
+}
+
+.hero-switch.on .hero-sw-led {
+  fill: var(--lamp-on);
+  filter: drop-shadow(0 0 3px rgba(var(--on-rgb), 0.85));
+}
+
+.hero-bat {
+  transition: transform 0.16s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.hero-led-dome {
+  fill: url(#h-led-off);
+  stroke: var(--knob-ink);
+  stroke-width: 0.85;
+}
+
+.pin-out.on .hero-led-dome {
+  fill: url(#h-led-on);
+  stroke: var(--on);
 }
 
 /* "Davom etish": navbatdagi daraja — katta sarlavha, kichik sxemasi, yulduzlar chizig'i va bitta tugma. */
 .continue-card {
   display: grid;
   gap: 12px;
+}
+
+.continue-kicker {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: var(--panel);
+  font: 600 11.5px var(--mono);
+  color: var(--muted);
+  letter-spacing: 0.02em;
 }
 
 .continue-title {
@@ -1416,11 +1506,13 @@ p.join-or {
   background: var(--board-mat);
   box-shadow: inset 0 1px 0 var(--bevel-top), 0 8px 22px var(--shadow);
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition: background 0.15s, border-color 0.15s, transform 0.12s;
 }
 
 .continue-board:hover {
   background: var(--panel);
+  border-color: var(--edge-strong);
+  transform: translateY(-1px);
 }
 
 .mini-board {
@@ -1507,7 +1599,102 @@ p.join-or {
   width: calc(var(--fill, 0) * 100%);
   height: 100%;
   border-radius: 3px;
-  background: var(--accent);
+  background: linear-gradient(90deg, var(--accent), var(--good));
+  transition: width 0.3s ease;
+}
+
+.home-momentum {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mstat {
+  width: 100%;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--edge);
+  background: var(--bg2);
+  box-shadow: inset 0 1px 0 var(--bevel-top), 0 6px 18px var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, transform 0.1s;
+}
+
+.mstat:hover {
+  background: var(--panel);
+  border-color: var(--edge-strong);
+  transform: translateY(-1px);
+}
+
+.mstat:active {
+  transform: translateY(1px);
+}
+
+.mstat.ready {
+  border-color: var(--edge-strong);
+}
+
+.mstat.done .mstat-top .icon {
+  color: var(--good);
+}
+
+.mstat-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.mstat-top .icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--accent);
+}
+
+.mstat-top strong {
+  font: 700 14px var(--mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mstat-top strong.gold {
+  color: var(--gold-ink);
+}
+
+.mstat-sub {
+  font-size: 11px;
+  color: var(--muted);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 380px) {
+  .mstat {
+    padding: 8px 7px;
+  }
+
+  .mstat-top strong {
+    font-size: 12.5px;
+  }
+
+  .mstat-sub {
+    font-size: 10.5px;
+  }
 }
 
 .continue-card .btn .icon {
@@ -1547,6 +1734,7 @@ p.join-or {
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+  transition: background 0.12s;
 }
 
 .home-row:hover {
@@ -1652,11 +1840,16 @@ p.join-or {
   font-size: 11px;
   font-weight: 500;
   cursor: pointer;
+  transition: color 0.14s, background 0.14s, transform 0.08s;
 }
 
 .home-nav button:hover {
   color: var(--text);
   background: var(--hover);
+}
+
+.home-nav button:active {
+  transform: translateY(1px);
 }
 
 .home-nav span {
@@ -4673,6 +4866,8 @@ p.join-or {
   place-items: center;
   padding: 16px;
   background: var(--scrim);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   animation: fade-in 0.2s ease;
 }
 

@@ -64,6 +64,9 @@ export const uz = {
     // Statik qo'llanma (scripts/pages.mjs) — qidiruv tizimlari uchun ham.
     guide: "Mantiqiy elementlar qo'llanmasi",
     guideUrl: '/mantiqiy-elementlar/',
+    streakShort: (n: number) => `${n} kun`,
+    dailyReady: 'Tayyor',
+    dailyDoneShort: 'Yechildi',
   },
 
   chapters: {
