@@ -57,6 +57,14 @@ export function sceneKey(r: Route): string {
     return ch && ch in SCENES ? ch : 'menu';
   }
   if (r.name === 'lesson') return r.id in SCENES ? r.id : 'menu';
+  if (r.name === 'course') {
+    if (r.id.startsWith('c1') || r.id.startsWith('c2')) return 'basics';
+    if (r.id.startsWith('c3')) return 'xor';
+    if (r.id.startsWith('c4')) return 'circuits';
+    if (r.id.startsWith('c5')) return 'nand';
+    if (r.id.startsWith('c6')) return 'memory';
+    return 'basics';
+  }
   if (r.name === 'daily') return 'daily';
   if (r.name === 'sandbox') return 'sandbox';
   return 'menu';

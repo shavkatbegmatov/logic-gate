@@ -62,6 +62,12 @@ describe('marshrutlar', () => {
     expect(route.value).toEqual({ name: 'teacher', code: 'C7FD68' });
     go('teacher');
     expect(route.value).toEqual({ name: 'teacher' });
+    go('courses');
+    expect(route.value).toEqual({ name: 'courses' });
+    go('course/c1l1');
+    expect(route.value).toEqual({ name: 'course', id: 'c1l1' });
+    go('course');
+    expect(route.value).toEqual({ name: 'courses' });
     releaseHash('');
   });
 });

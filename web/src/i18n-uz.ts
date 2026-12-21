@@ -67,6 +67,11 @@ export const uz = {
     streakShort: (n: number) => `${n} kun`,
     dailyReady: 'Tayyor',
     dailyDoneShort: 'Yechildi',
+    coursesTitle: '0 dan kurslar',
+    coursesSub: 'Qisqa darslar, sodda qadamlar — noldan xotiragacha',
+    coursesBadge: 'YANGI',
+    coursesCta: 'Boshlash',
+    coursesProgress: (done: number, total: number) => `${done}/${total} bosqich`,
   },
 
   chapters: {
@@ -79,6 +84,7 @@ export const uz = {
     continueBtn: 'Davom etish',
     jumpLabel: "Bo'limlarga tez o'tish",
     optimizeHint: '3 ★ uchun yaxshilash mumkin',
+    coursesLink: '0 dan kurslar',
     ranks: ['Shogird', 'Texnik', 'Muhandis', 'Bosh muhandis', 'Arxitektor'],
   },
 

@@ -36,6 +36,20 @@ export function headline(seen: string | null, list: Release[] = CHANGELOG): Rele
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.39.0',
+    date: '2026-12-21',
+    uz: [
+      "Yangi boshlovchilar uchun «0 dan kurslar» Akademiyasi qo'shildi: 6 ta kurs, 22 ta qisqa dars va 114 ta bosqichli mikro-o'yin (0/1 signal va to'g'ri simdan boshlab D-trigger va xotira sxemalarigacha).",
+      "Har bir dars 4 xil interaktiv formatdan iborat: jonli o'yinchoqli tushuncha kartasi, platada kashfiyot, tez sinov savoli va real vaqtda yo'l-yo'riq beruvchi amaliy yig'ish.",
+      "Motivatsiyani ushlab turish uchun XP, 10 darajali Akademiya reytingi, seriya (combo) hisoblagichi va qulflanmagan erkin o'tish tizimi qo'shildi.",
+    ],
+    ru: [
+      'Добавлена Академия «Курсы с нуля» для новичков: 6 курсов, 22 коротких урока и 114 мини-этапов (от сигнала 0/1 и первого провода до D-триггера и схем с памятью).',
+      'Каждый урок сочетает 4 интерактивных формата: понятие с живой схемой-игрушкой, исследование на реальной плате, быструю проверку и сборку с умными подсказками.',
+      'Для мотивации добавлены XP, 10 уровней ранга Академии, счётчик серии (combo) и свободный доступ ко всем курсам без блокировок.',
+    ],
+  },
+  {
     version: '2.38.0',
     date: '2026-12-18',
     uz: [

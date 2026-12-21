@@ -104,11 +104,16 @@ export function LevelsScreen() {
                 </span>
                 <span class="campaign-pct">{pct}%</span>
               </div>
-              {perfectCount < levels.length && (
-                <button type="button" class="btn small primary campaign-go" onClick={() => go(`level/${nextLv.id}`)}>
-                  <Icon name="play" /> {t.chapters.continueBtn} #{levelNumber(nextLv)}
+              <div class="campaign-actions">
+                <button type="button" class="btn small ghost campaign-courses" onClick={() => go('courses')}>
+                  <Icon name="book" /> {t.chapters.coursesLink}
                 </button>
-              )}
+                {perfectCount < levels.length && (
+                  <button type="button" class="btn small primary campaign-go" onClick={() => go(`level/${nextLv.id}`)}>
+                    <Icon name="play" /> {t.chapters.continueBtn} #{levelNumber(nextLv)}
+                  </button>
+                )}
+              </div>
             </div>
             <div class="campaign-bar" aria-hidden="true">
               <div class="campaign-bar-fill" style={{ width: `${pct}%` }} />

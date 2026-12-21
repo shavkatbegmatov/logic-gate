@@ -18,6 +18,8 @@ import { syncProgress } from './sync';
 
 // Kam ochiladigan ekranlar — alohida bo'lakda (components/lazy.tsx).
 const LevelsScreen = lazy(() => import('./screens/LevelsScreen').then((m) => m.LevelsScreen));
+const CoursesScreen = lazy(() => import('./screens/CoursesScreen').then((m) => m.CoursesScreen));
+const CoursePlayScreen = lazy(() => import('./screens/CoursePlayScreen').then((m) => m.CoursePlayScreen));
 const ClassScreen = lazy(() => import('./screens/ClassScreen').then((m) => m.ClassScreen));
 const LessonScreen = lazy(() => import('./screens/LessonScreen').then((m) => m.LessonScreen));
 const CertificateScreen = lazy(() => import('./screens/CertificateScreen').then((m) => m.CertificateScreen));
@@ -108,6 +110,8 @@ function Routes() {
     <Fragment>
       {r.name === 'home' && <Home />}
       {r.name === 'levels' && <LevelsScreen />}
+      {r.name === 'courses' && <CoursesScreen />}
+      {r.name === 'course' && <CoursePlayScreen key={r.id} id={r.id} />}
       {r.name === 'level' && <LevelScreen id={r.id} />}
       {r.name === 'sandbox' && <Sandbox formula={r.formula} />}
       {r.name === 'leaderboard' && <Leaderboard tab={r.tab} />}

@@ -156,6 +156,14 @@ export function useBoard2D(editor: Editor, expected?: number[] | null, topInset 
 
     const el = targetOf(e);
     const kind = el?.getAttribute('data-kind');
+    if (editor.readOnly) {
+      if (kind === 'pin') {
+        drag.current = { kind: 'tap', el: el!, sx: p.x, sy: p.y, moved: false };
+      } else {
+        drag.current = { kind: 'pan', sx: p.x, sy: p.y, lx: p.x, ly: p.y, moved: false };
+      }
+      return;
+    }
     const port = kind === 'delete' ? null : nearestPort(p, e, kind === 'gate' || kind === 'pin');
     if (port) {
       drag.current = { kind: 'wire', port, sx: p.x, sy: p.y, moved: false };
@@ -272,6 +280,7 @@ export function useBoard2D(editor: Editor, expected?: number[] | null, topInset 
   };
 
   const onPortKey = (e: KeyboardEvent, id: string) => {
+    if (editor.readOnly) return;
     if (activates(e)) {
       if (handled(e)) tapPort(id);
     } else if (deletes(e) && !isSourcePort(id)) {
@@ -290,6 +299,7 @@ export function useBoard2D(editor: Editor, expected?: number[] | null, topInset 
   };
 
   const onGateKey = (e: KeyboardEvent, g: Gate) => {
+    if (editor.readOnly) return;
     const arrow = ARROWS[e.key];
     if (activates(e)) {
       if (!handled(e)) return;

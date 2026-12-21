@@ -132,6 +132,14 @@
   color: var(--muted);
 }
 
+.campaign-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.campaign-courses .icon,
 .campaign-go .icon {
   width: 14px;
   height: 14px;

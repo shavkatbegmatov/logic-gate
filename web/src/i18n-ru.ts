@@ -62,6 +62,11 @@ export const ru: Dict = {
     streakShort: (n: number) => `${n} дн.`,
     dailyReady: 'Доступна',
     dailyDoneShort: 'Решена',
+    coursesTitle: 'Курсы с нуля',
+    coursesSub: 'Короткие уроки, плавные шаги — с нуля до памяти',
+    coursesBadge: 'НОВОЕ',
+    coursesCta: 'Начать',
+    coursesProgress: (done: number, total: number) => `${done}/${total} шаг.`,
   },
 
   chapters: {
@@ -74,6 +79,7 @@ export const ru: Dict = {
     continueBtn: 'Продолжить',
     jumpLabel: 'Быстрый переход по разделам',
     optimizeHint: 'Можно улучшить до 3 ★',
+    coursesLink: 'Курсы с нуля',
     ranks: ['Новичок', 'Техник', 'Инженер', 'Ведущий инженер', 'Архитектор'],
   },
 

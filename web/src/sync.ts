@@ -3,6 +3,7 @@ import { signal } from '@preact/signals';
 import { resetAchievements } from './achievements';
 import { api, ApiError, type SolveResult } from './api';
 import { resetCustom } from './custom-store';
+import { resetCourses } from './courses/state';
 import { resetDaily, syncDaily, unsyncRecentDaily } from './daily';
 import { t } from './i18n';
 import { resetLessons } from './lessons';
@@ -112,6 +113,7 @@ export function clearPlayerData() {
   resetLessons();
   resetStory();
   resetMapSeen();
+  resetCourses();
   save(KEYS.certName, null);
   setMyTasks([]);
 }

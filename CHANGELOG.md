@@ -5,6 +5,12 @@ O'yinchilar uchun sodda tilda. O'yinning o'zida: Sozlamalar → «Yangiliklar».
 
 Versiya raqami: yangi imkoniyat — o'rta raqam (2.1.0), tuzatish — oxirgi (2.0.1), katta o'zgarish — birinchi (3.0.0).
 
+## 2.39.0 — 2026-12-21
+
+- Yangi boshlovchilar uchun «0 dan kurslar» Akademiyasi qo'shildi: 6 ta kurs, 22 ta qisqa dars va 114 ta bosqichli mikro-o'yin (0/1 signal va to'g'ri simdan boshlab D-trigger va xotira sxemalarigacha).
+- Har bir dars 4 xil interaktiv formatdan iborat: jonli o'yinchoqli tushuncha kartasi, platada kashfiyot, tez sinov savoli va real vaqtda yo'l-yo'riq beruvchi amaliy yig'ish.
+- Motivatsiyani ushlab turish uchun XP, 10 darajali Akademiya reytingi, seriya (combo) hisoblagichi va qulflanmagan erkin o'tish tizimi qo'shildi.
+
 ## 2.38.0 — 2026-12-18
 
 - Bosh sahifadagi jonli AND sxemasi haqiqiy apparat ko'rinishiga o'tkazildi: metall SPDT tumblerlar, 5mm optik LED diod, 74HC08 mikrosxema va PCB detallari.

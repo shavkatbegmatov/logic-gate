@@ -109,6 +109,8 @@ export class Editor {
   insetTop = 0;
   el: HTMLElement | null = null;
   viewTouched = false;
+  /** Faqat kuzatish rejimi (kurs kashfiyot bosqichlari): kalit va takt ishlaydi, sxema o'zgarmaydi. */
+  readOnly = false;
   onChange: ((c: Circuit) => void) | null = null;
   /** 3D rejimda ekran nuqtasini dunyo tekisligiga tushirish (Palette va markazga qo'shish uchun). */
   worldFromScreen: ((sx: number, sy: number) => { x: number; y: number } | null) | null = null;
@@ -138,7 +140,7 @@ export class Editor {
 
   /** Qum qutida kirish/chiqishlar sonini o'zgartirish ("bekor qilish" spec'ni ham qaytaradi). */
   setSpec(spec: Spec) {
-    if (this.locked) return;
+    if (this.editLocked) return;
     this.commit(sanitize(spec, this.circuit.value), spec);
   }
 
@@ -200,6 +202,10 @@ export class Editor {
     return this.busy.peek();
   }
 
+  private get editLocked() {
+    return this.busy.peek() || this.readOnly;
+  }
+
   private commit(next: Circuit, spec = this.spec.value) {
     this.past.push(this.snapshot());
     if (this.past.length > MAX_HISTORY) this.past.shift();
@@ -211,7 +217,7 @@ export class Editor {
   }
 
   undo() {
-    if (this.locked) return;
+    if (this.editLocked) return;
     const prev = this.past.pop();
     if (!prev) return;
     this.future.push(this.snapshot());
@@ -223,7 +229,7 @@ export class Editor {
   }
 
   redo() {
-    if (this.locked) return;
+    if (this.editLocked) return;
     const next = this.future.pop();
     if (!next) return;
     this.past.push(this.snapshot());
@@ -239,7 +245,7 @@ export class Editor {
    * spec — kirishlar ko'paygan bo'lsa (kamaymaydi: eski sxema yangi spec'da ham yaroqli).
    */
   replace(circuit: Circuit, spec?: Spec) {
-    if (this.locked) return;
+    if (this.editLocked) return;
     this.selection.value = null;
     this.pending.value = null;
     const s = spec ?? this.spec.value;
@@ -247,7 +253,7 @@ export class Editor {
   }
 
   clear() {
-    if (this.locked || (!this.circuit.value.gates.length && !this.circuit.value.wires.length)) return;
+    if (this.editLocked || (!this.circuit.value.gates.length && !this.circuit.value.wires.length)) return;
     this.selection.value = null;
     this.pending.value = null;
     this.commit({ gates: [], wires: [] });
@@ -278,7 +284,7 @@ export class Editor {
 
   /** Elementni markazi (x, y) nuqtada bo'ladigan qilib qo'shadi; joy band bo'lsa pastroqqa suradi. */
   addGate(type: GateType, cx: number, cy: number) {
-    if (this.locked) return;
+    if (this.editLocked) return;
     const gate = { id: this.nextId(), type, ...this.freeSpot(cx, cy, type) };
     this.commit({ ...this.circuit.value, gates: [...this.circuit.value.gates, gate] });
     this.selection.value = { kind: 'gate', id: gate.id };
@@ -290,7 +296,7 @@ export class Editor {
    * Element va simlar bitta qadam: bir marta "bekor qilish" ularni birga olib tashlaydi.
    */
   placeGate(type: GateType, sources: string[]): string {
-    if (this.locked) return '';
+    if (this.editLocked) return '';
     const lay = this.layout.value;
     const pts = sources.map((s) => lay.inputs.get(s)).filter((p) => p !== undefined);
     const cx = (pts.length ? Math.max(...pts.map((p) => p.x)) : 0) + 150;
@@ -341,12 +347,12 @@ export class Editor {
   }
 
   beginDrag() {
-    if (this.locked) return;
+    if (this.editLocked) return;
     this.dragStart = this.circuit.value;
   }
 
   dragGate(id: string, x: number, y: number) {
-    if (this.locked) return;
+    if (this.editLocked) return;
     const c = this.circuit.value;
     this.circuit.value = { ...c, gates: c.gates.map((g) => (g.id === id ? { ...g, x, y } : g)) };
   }
@@ -363,7 +369,7 @@ export class Editor {
 
   /** Ikki portni ulaydi (tartib ahamiyatsiz). Band kirish bo'lsa, eski sim almashtiriladi. */
   connect(a: string, b: string): ConnectResult {
-    if (this.locked) return 'same';
+    if (this.editLocked) return 'same';
     if (!this.hasPort(a) || !this.hasPort(b)) return 'invalid';
     const aSrc = isSourcePort(a);
     if (aSrc === isSourcePort(b)) return a === b ? 'same' : 'kind';
@@ -390,7 +396,7 @@ export class Editor {
 
   removeSelection() {
     const sel = this.selection.value;
-    if (!sel || this.locked) return;
+    if (!sel || this.editLocked) return;
     const c = this.circuit.value;
     if (sel.kind === 'gate') {
       const prefix = `${sel.id}:`;

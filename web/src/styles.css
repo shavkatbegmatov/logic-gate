@@ -1707,6 +1707,111 @@ p.join-or {
 }
 
 /* Bosh sahifadagi ro'yxat: bitta sirt, ichida qatorlar (har biri alohida hoshiyali karta emas). */
+.courses-home-card {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--edge-strong);
+  background: var(--bg2);
+  box-shadow: inset 0 1px 0 var(--bevel-top), 0 6px 20px var(--shadow);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, transform 0.1s;
+}
+
+.courses-home-card:hover {
+  background: var(--panel);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.courses-home-icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid var(--edge-strong);
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+
+.courses-home-icon .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.courses-home-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.courses-home-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.courses-home-head strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.courses-home-pill {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 700 10.5px var(--mono);
+  white-space: nowrap;
+}
+
+.courses-home-pill.active {
+  background: var(--panel);
+  border: 1px solid var(--edge-strong);
+  color: var(--gold-ink);
+}
+
+.courses-home-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.courses-home-meter {
+  height: 4px;
+  margin-top: 3px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.courses-home-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), var(--good));
+}
+
+.courses-home-end {
+  flex: none;
+  color: var(--dim);
+}
+
 .home-list {
   display: grid;
   border: 1px solid var(--edge);

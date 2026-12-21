@@ -44,6 +44,8 @@ const SIZES = [
 const SCREENS = [
   { id: 'home', path: '', ready: '.screen.home .hero-svg' },
   { id: 'levels', path: 'levels', ready: '.screen.levels-screen .level-tile' },
+  { id: 'courses', path: 'courses', ready: '.screen.courses-screen .course-card' },
+  { id: 'course', path: 'course/c1l1', ready: '.screen.course-play .course-stage-card' },
   { id: 'level', path: 'level/b1', ready: '.screen.play .board svg', act: playLevel },
   // 3D Real (WebGL): faqat AAA uslublarida; test brauzerida WebGL bo'lmasa — o'tkazib yuboriladi (ogohlantirish bilan).
   { id: 'level3d', path: 'level/b1', ready: '.screen.play .board-3d-wrap', act: play3d, boardMode: 'real3d', themes: AAA_THEMES },

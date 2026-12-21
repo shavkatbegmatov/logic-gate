@@ -6,6 +6,8 @@ export type Route =
   | { name: 'home' }
   | { name: 'levels' }
   | { name: 'level'; id: string }
+  | { name: 'courses' }
+  | { name: 'course'; id: string }
   | { name: 'sandbox'; formula?: string }
   | { name: 'leaderboard'; tab: 'overall' | 'daily' }
   | { name: 'daily'; day?: number }
@@ -41,12 +43,15 @@ function parse(hash: string): Route {
     case 'sandbox':
       return arg ? { name, formula: safeDecode(arg) } : { name };
     case 'levels':
+    case 'courses':
     case 'archive':
     case 'achievements':
     case 'settings':
     case 'news':
     case 'certificate':
       return { name };
+    case 'course':
+      return arg ? { name: 'course', id: safeDecode(arg) } : { name: 'courses' };
     case 'leaderboard':
       return { name, tab: arg === 'daily' ? 'daily' : 'overall' };
     case 'level':

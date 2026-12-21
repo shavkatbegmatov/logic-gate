@@ -15,6 +15,7 @@ import { PlayerChip } from '../components/PlayerChip';
 import { ShareButtons } from '../components/ShareButtons';
 import { Icon, type IconName } from '../components/ui';
 import { states } from '../achievements';
+import { courseStepsDone, TOTAL_COURSE_STEPS } from '../courses/state';
 import { dailyHistory, refreshDailyStatus, streak, todaySig } from '../daily';
 import { t } from '../i18n';
 import { switchLang } from '../lang-switch';
@@ -66,6 +67,7 @@ export function Home() {
           {/* Qolgan hammasi: bitta ro'yxat va vaqtinchalik xabarlar. */}
           <div class="home-more">
             {hasActivity && <HomeMomentum />}
+            <CoursesHomeCard />
             {newsFor(started || !!profile.value) && <NewsBanner />}
             {canOfferInstall.value && !inTelegram && solvedCount.value >= 2 && <InstallBanner />}
             <div class="home-list">
@@ -242,6 +244,36 @@ function MoveBanner() {
         {t.migrate.button}
       </a>
     </div>
+  );
+}
+
+/** Bosh sahifadagi 0-dan kurslar (Akademiya) kartochkasi. */
+function CoursesHomeCard() {
+  const done = courseStepsDone.value;
+  const pct = TOTAL_COURSE_STEPS ? Math.round((done / TOTAL_COURSE_STEPS) * 100) : 0;
+  return (
+    <button type="button" class="courses-home-card" onClick={() => go('courses')}>
+      <span class="courses-home-icon" aria-hidden="true">
+        <Icon name="book" />
+      </span>
+      <span class="courses-home-body">
+        <span class="courses-home-head">
+          <strong>{t.home.coursesTitle}</strong>
+          <span class={`courses-home-pill${done > 0 ? ' active' : ''}`}>
+            {done > 0 ? t.home.coursesProgress(done, TOTAL_COURSE_STEPS) : t.home.coursesBadge}
+          </span>
+        </span>
+        <span class="courses-home-sub">{t.home.coursesSub}</span>
+        {done > 0 && (
+          <span class="courses-home-meter" aria-hidden="true">
+            <i style={{ width: `${pct}%` }} />
+          </span>
+        )}
+      </span>
+      <span class="courses-home-end" aria-hidden="true">
+        <Icon name="chevron" />
+      </span>
+    </button>
   );
 }
 
