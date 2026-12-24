@@ -36,6 +36,20 @@ export function headline(seen: string | null, list: Release[] = CHANGELOG): Rele
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.39.1',
+    date: '2026-12-25',
+    uz: [
+      "Telefonda chiqish chirog'i va uning «kerak» yozuvi endi pastdagi tugmalar ostida qolmaydi: sxema bo'sh joyga o'zi sig'adi.",
+      "Kurslarda yig'ayotgan sxemangiz saqlanadi: Sozlamalarni ochsangiz ham, sahifani yangilasangiz ham yo'qolmaydi. O'yin ikki oynada ochiq bo'lsa, ikkalasidagi natija ham saqlanib qoladi.",
+      "Dars hamma qadami bajarilgach tugaydi: o'tkazib yuborilgan qadam bo'lsa, «Keyingi» tugmasi o'shani ochadi. Tajriba qadamlari esa har safar toza holatdan boshlanadi.",
+    ],
+    ru: [
+      'На телефоне лампочка выхода и надпись «нужно» больше не прячутся под нижними кнопками: схема сама занимает свободное место.',
+      'В курсах собираемая схема сохраняется: она не пропадёт, если открыть Настройки или обновить страницу. Если игра открыта в двух окнах, сохранится результат из обоих.',
+      'Урок заканчивается, когда пройдены все шаги: если какой-то пропущен, кнопка «Дальше» откроет его. А шаги-эксперименты каждый раз начинаются с чистого состояния.',
+    ],
+  },
+  {
     version: '2.39.0',
     date: '2026-12-21',
     uz: [

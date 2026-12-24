@@ -5,6 +5,12 @@ O'yinchilar uchun sodda tilda. O'yinning o'zida: Sozlamalar → «Yangiliklar».
 
 Versiya raqami: yangi imkoniyat — o'rta raqam (2.1.0), tuzatish — oxirgi (2.0.1), katta o'zgarish — birinchi (3.0.0).
 
+## 2.39.1 — 2026-12-25
+
+- Telefonda chiqish chirog'i va uning «kerak» yozuvi endi pastdagi tugmalar ostida qolmaydi: sxema bo'sh joyga o'zi sig'adi.
+- Kurslarda yig'ayotgan sxemangiz saqlanadi: Sozlamalarni ochsangiz ham, sahifani yangilasangiz ham yo'qolmaydi. O'yin ikki oynada ochiq bo'lsa, ikkalasidagi natija ham saqlanib qoladi.
+- Dars hamma qadami bajarilgach tugaydi: o'tkazib yuborilgan qadam bo'lsa, «Keyingi» tugmasi o'shani ochadi. Tajriba qadamlari esa har safar toza holatdan boshlanadi.
+
 ## 2.39.0 — 2026-12-21
 
 - Yangi boshlovchilar uchun «0 dan kurslar» Akademiyasi qo'shildi: 6 ta kurs, 22 ta qisqa dars va 114 ta bosqichli mikro-o'yin (0/1 signal va to'g'ri simdan boshlab D-trigger va xotira sxemalarigacha).
