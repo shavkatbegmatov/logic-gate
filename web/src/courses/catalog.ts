@@ -20,6 +20,17 @@ export function nextLessonAfter(lessonId: string): CourseLesson | undefined {
   return i >= 0 && i + 1 < ALL_LESSONS.length ? ALL_LESSONS[i + 1] : undefined;
 }
 
+/**
+ * «Keyingi» bosilganda ochiladigan bosqich; null — dars tugadi. Tugatilgan dars qayta ko'rilsa — tartib bilan.
+ * Aks holda bajarilmagan keyingi bosqich, oxirida esa yuqoridagi chiziqdan o'tkazib yuborilgan birinchisi:
+ * dars (va uning bonusi) faqat hamma bosqichi bajarilgach tugaydi.
+ */
+export function nextStep(lesson: CourseLesson, idx: number, done: Record<string, number>, replay: boolean): number | null {
+  if (replay) return idx + 1 < lesson.steps.length ? idx + 1 : null;
+  const open = lesson.steps.flatMap((s, i) => (s.id in done ? [] : [i]));
+  return open.find((i) => i > idx) ?? open[0] ?? null;
+}
+
 export function courseStepCount(course: CourseDef): number {
   return course.lessons.reduce((sum, l) => sum + l.steps.length, 0);
 }

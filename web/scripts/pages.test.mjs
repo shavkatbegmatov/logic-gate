@@ -232,3 +232,13 @@ describe("qo'llanma sahifalari", () => {
     }
   });
 });
+
+describe('darajalar soni yozilgan matnlar', () => {
+  // Yangi bo'lim qo'shilganda bu matnlar eskirib qolardi (72 daraja bor paytda ham «48 daraja» turgan).
+  it.each(['../index.html', './og.html', '../src/screens/CoursePlayScreen.tsx'])('%s', (file) => {
+    const text = readFileSync(new URL(file, import.meta.url), 'utf8');
+    const counts = [...text.matchAll(/(\d+) (?:ta )?(?:daraja|boshqotirma|уров)/g)].map((m) => Number(m[1]));
+    expect(counts.length).toBeGreaterThan(0);
+    expect(new Set(counts)).toEqual(new Set([pack.levels.length]));
+  });
+});

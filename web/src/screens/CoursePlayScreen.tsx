@@ -11,7 +11,7 @@ import { showToast } from '../components/Toast';
 import { TruthTable } from '../components/TruthTable';
 import { Icon, TopBar } from '../components/ui';
 import { ViewTools } from '../components/ViewTools';
-import { lessonById, nextLessonAfter } from '../courses/catalog';
+import { lessonById, nextLessonAfter, nextStep } from '../courses/catalog';
 import { LearnToy } from '../courses/LearnToy';
 import { PredictDiagram } from '../courses/PredictDiagram';
 import {
@@ -20,6 +20,7 @@ import {
   completeStep,
   COURSE_XP,
   courseProgress,
+  courseSession,
   setLastLesson,
 } from '../courses/state';
 import {
@@ -36,6 +37,7 @@ import { lang, t } from '../i18n';
 import { go } from '../router';
 import { check, expected } from '../sim/sim';
 import { emptyCircuit, hasMemory } from '../sim/types';
+import { dropDraft, getDraft, setDraft } from '../state';
 import { useEditorKeys } from './useEditorKeys';
 import { arrange, ClockTools, ZoomTools } from './Workbench';
 
@@ -43,26 +45,37 @@ export function CoursePlayScreen({ id }: { id: string }) {
   const lesson = lessonById(id);
   const l = lang.value === 'ru' ? 'ru' : 'uz';
   const ru = l === 'ru';
-  const editor = useMemo(() => new Editor(), []);
+  // Sozlamalardan qaytilgan bo'lsa — dars o'sha joydan davom etadi.
+  const [saved] = useState(() => (courseSession.current?.lesson === id ? courseSession.current : null));
 
   const [stepIdx, setStepIdx] = useState(() => {
     if (!lesson) return 0;
+    if (saved) return saved.step;
     const done = courseProgress.peek().done;
     const firstOpen = lesson.steps.findIndex((s) => !(s.id in done));
     return firstOpen >= 0 ? firstOpen : 0;
   });
-  const [combo, setCombo] = useState(0);
-  const [maxCombo, setMaxCombo] = useState(0);
-  const [sessionXp, setSessionXp] = useState(0);
-  const [lessonBonus, setLessonBonus] = useState(0);
+  /** Dars avval tugatilgan: bosqichlar tartib bilan qayta ko'riladi (nextStep). */
+  const [replay, setReplay] = useState(() => id in courseProgress.peek().lessonsDone);
+  /** Shu bosqich hozir o'tildi, lekin «Keyingi» hali bosilmadi. */
+  const [passedHere, setPassedHere] = useState(false);
+  const [combo, setCombo] = useState(saved?.combo ?? 0);
+  const [maxCombo, setMaxCombo] = useState(saved?.maxCombo ?? 0);
+  const [sessionXp, setSessionXp] = useState(saved?.xp ?? 0);
+  const [lessonBonus, setLessonBonus] = useState(saved?.bonus ?? 0);
   const [finished, setFinished] = useState(false);
 
   useEffect(() => {
     if (lesson) setLastLesson(lesson.id);
-    return () => {
-      editor.readOnly = false;
-    };
-  }, [lesson?.id, editor]);
+  }, [lesson?.id]);
+
+  useEffect(() => {
+    if (!lesson) return;
+    const next = passedHere ? nextStep(lesson, stepIdx, courseProgress.peek().done, replay) : null;
+    courseSession.current = finished
+      ? null
+      : { lesson: lesson.id, step: next ?? stepIdx, combo, maxCombo, xp: sessionXp, bonus: lessonBonus };
+  }, [lesson, stepIdx, passedHere, replay, combo, maxCombo, sessionXp, lessonBonus, finished]);
 
   if (!lesson) {
     return (
@@ -90,22 +103,34 @@ export function CoursePlayScreen({ id }: { id: string }) {
       setMaxCombo((m) => Math.max(m, nextCombo));
     }
     const { earned } = completeStep(s.id, lesson.id, baseXp, nextCombo);
-    if (earned > 0) setSessionXp((x) => x + earned);
+    // Dars bonusi — faqat hamma bosqichi bajarilganda (o'tkazib yuborilgani bo'lsa, u ham).
+    const { done } = courseProgress.peek();
+    const bonus = lesson.steps.every((st) => st.id in done) ? completeLessonBonus(lesson.id).earned : 0;
+    if (bonus > 0) setLessonBonus(bonus);
+    if (earned + bonus > 0) setSessionXp((x) => x + earned + bonus);
+    setPassedHere(true);
     return earned;
   };
 
   const resetCombo = () => setCombo(0);
 
+  const openStep = (i: number) => {
+    setFinished(false);
+    setPassedHere(false);
+    setStepIdx(i);
+  };
+
   const goNext = () => {
-    if (stepIdx + 1 < lesson.steps.length) {
-      setStepIdx(stepIdx + 1);
+    const next = nextStep(lesson, stepIdx, courseProgress.peek().done, replay);
+    if (next === null) {
+      sfx.success();
+      setFinished(true);
       return;
     }
-    const bonus = completeLessonBonus(lesson.id);
-    setLessonBonus(bonus.earned);
-    if (bonus.earned > 0) setSessionXp((x) => x + bonus.earned);
-    sfx.success();
-    setFinished(true);
+    if (next < stepIdx) {
+      showToast(ru ? 'Остался пропущенный шаг — пройдите его, чтобы закончить урок.' : 'O‘tkazib yuborilgan qadam qoldi — dars tugashi uchun uni ham bajaring.', 'ok');
+    }
+    openStep(next);
   };
 
   return (
@@ -132,8 +157,7 @@ export function CoursePlayScreen({ id }: { id: string }) {
               aria-label={`${i + 1}. ${st.title[l]}`}
               class={`course-seg${isDone ? ' done' : ''}${isCur ? ' cur' : ''}`}
               onClick={() => {
-                setFinished(false);
-                setStepIdx(i);
+                if (finished || i !== stepIdx) openStep(i);
               }}
             />
           );
@@ -147,8 +171,9 @@ export function CoursePlayScreen({ id }: { id: string }) {
           lessonBonus={lessonBonus}
           maxCombo={maxCombo}
           onReplay={() => {
-            setFinished(false);
-            setStepIdx(0);
+            setReplay(true);
+            setLessonBonus(0);
+            openStep(0);
           }}
         />
       ) : step.kind === 'learn' ? (
@@ -174,7 +199,6 @@ export function CoursePlayScreen({ id }: { id: string }) {
         <ExploreView
           key={step.id}
           step={step}
-          editor={editor}
           alreadyDone={step.id in doneMap}
           onPass={() => markPassed(step, step.xp ?? COURSE_XP.explore)}
           onNext={goNext}
@@ -183,7 +207,6 @@ export function CoursePlayScreen({ id }: { id: string }) {
         <BuildView
           key={step.id}
           step={step}
-          editor={editor}
           combo={combo}
           onPass={() => markPassed(step, step.xp ?? COURSE_XP.build)}
           onWrong={resetCombo}
@@ -350,13 +373,11 @@ function rowBitsText(n: number, r: number): string {
 
 function ExploreView({
   step,
-  editor,
   alreadyDone,
   onPass,
   onNext,
 }: {
   step: ExploreStep;
-  editor: Editor;
   alreadyDone: boolean;
   onPass: () => number;
   onNext: () => void;
@@ -370,15 +391,14 @@ function ExploreView({
   const [earned, setEarned] = useState(0);
   const firedRef = useRef(false);
 
-  useEffect(() => {
-    editor.readOnly = true;
-    editor.load(step.spec, step.circuit, 460);
-    editor.viewTouched = false;
-    editor.fit();
-    return () => {
-      editor.readOnly = false;
-    };
-  }, [step, editor]);
+  // Har qadamning o'z muharriri: sxema birinchi chizishdayoq yuklangan bo'ladi — oldingi qadamdagi kirishlar
+  // va taktlar bu yerda maqsad bo'lib belgilanmaydi.
+  const editor = useMemo(() => {
+    const ed = new Editor();
+    ed.readOnly = true;
+    ed.load(step.spec, step.circuit, 460);
+    return ed;
+  }, [step]);
 
   const row = editor.row.value;
   const bits = editor.bits.value;
@@ -503,14 +523,12 @@ function ExploreView({
 
 function BuildView({
   step,
-  editor,
   combo,
   onPass,
   onWrong,
   onNext,
 }: {
   step: BuildStep;
-  editor: Editor;
   combo: number;
   onPass: () => number;
   onWrong: () => void;
@@ -526,12 +544,12 @@ function BuildView({
   const [celebrating, setCelebrating] = useState(false);
   const [coachNote, setCoachNote] = useState<string | null>(null);
 
-  useEffect(() => {
-    editor.readOnly = false;
-    editor.load(level, step.starter ?? emptyCircuit(), 480);
-    editor.viewTouched = false;
-    editor.fit();
-  }, [level, step, editor]);
+  const editor = useMemo(() => new Editor(), []);
+  useMemo(() => {
+    // Tugallanmagan sxema darajalardagidek qoralamada: Sozlamalar ochilsa yoki sahifa yangilansa, yo'qolmaydi.
+    editor.load(level, getDraft(level.id) ?? step.starter ?? emptyCircuit(), 480);
+    editor.onChange = (c) => setDraft(level.id, c);
+  }, [level]);
 
   useEditorKeys(editor, {
     clock: hasMemory(level.gates),
@@ -552,6 +570,7 @@ function BuildView({
   const want = seq ? undefined : expected(level, row);
 
   const resetStarter = () => {
+    dropDraft(level.id);
     editor.load(level, step.starter ?? emptyCircuit(), 480);
     editor.fit();
     setCoachNote(null);
@@ -593,6 +612,9 @@ function BuildView({
       }
       return;
     }
+    // Qadam o'tildi: qayta ochilsa, u boshidan yig'iladi.
+    editor.onChange = null;
+    dropDraft(level.id);
     setCoachNote(null);
     setEarned(onPass());
     setPassed(true);

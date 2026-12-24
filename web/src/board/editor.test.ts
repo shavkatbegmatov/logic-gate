@@ -98,6 +98,33 @@ describe('fit', () => {
     expect(v.view.value.s).toBeGreaterThan(h.view.value.s * 1.3);
   });
 
+  it("tik telefonda chiqishlar pastki ko'rinish paneli ustida qoladi (xotirali sxemada — takt tugmalari ham)", () => {
+    // styles.css: .view-tools — bottom 8 + 36 px; takt tugmalari bilan bottom 56 + 36 px.
+    for (const [gates, panel] of [[['AND'], 44], [['AND', 'DFF'], 92]] as const) {
+      const ed = new Editor();
+      ed.load({ inputs: ['A', 'B'], outputs: ['Q'], gates: [...gates] }, { gates: [], wires: [] }, outputColumn(3));
+      ed.size = { w: 375, h: 520 };
+      ed.vertical.value = true;
+      ed.insetTop = 64;
+      ed.fit();
+      const b = bounds(ed.circuit.value, ed.layout.value, true);
+      expect(ed.toScreen(b.maxX, b.maxY).y).toBeLessThanOrEqual(520 - panel);
+      expect(ed.toScreen(b.minX, b.minY).y).toBeGreaterThanOrEqual(64);
+      // Bo'sh maydonga qo'yilgan element ham ochiq qismning o'rtasida.
+      const mid = ed.toWorld(375 / 2, (520 + 64 - panel) / 2);
+      ed.addGateAtCenter('AND');
+      expect(Math.abs(ed.circuit.value.gates[0].x + 36 - mid.x)).toBeLessThanOrEqual(12);
+    }
+  });
+
+  it("sxema panelga tegmasa, unga joy ajratilmaydi", () => {
+    const ed = make(false, 1600, 800);
+    const b = bounds(ed.circuit.value, ed.layout.value);
+    const top = ed.toScreen(b.minX, b.minY).y;
+    const bottom = ed.toScreen(b.maxX, b.maxY).y;
+    expect(top).toBeCloseTo(800 - bottom);
+  });
+
   it('markazga element qo\'shish ko\'rinadigan joyga tushadi', () => {
     const ed = make(true, 375, 560, 60);
     ed.addGateAtCenter('AND');

@@ -40,10 +40,17 @@ const MAX_HISTORY = 100;
 export const MAX_TICKS = 999;
 export const MIN_ZOOM = 0.35;
 export const MAX_ZOOM = 2.5;
-/** O'ng pastdagi zoom tugmalari ustuni kengligi (fit uni chetlab o'tadi). */
+/** O'ng pastdagi zoom tugmalari ustuni: kengligi va telefondagi balandligi (fit uni chetlab o'tadi). */
 const ZOOM_TOOLS_W = 56;
+const ZOOM_TOOLS_PHONE = { w: 46, h: 160 };
 /** Chap pastdagi takt tugmalari balandligi (xotirali sxemada fit uni chetlab o'tadi). */
 const CLOCK_TOOLS_H = 60;
+/**
+ * Chap pastdagi ko'rinish paneli (ViewTools; styles.css — .view-tools): ekran pastidan yuqori chetigacha
+ * balandlik va o'ng chetigacha kenglik. Xotirali sxemada panel takt tugmalari ustida turadi.
+ */
+const viewTools = (width: number, clock: boolean) =>
+  width <= 820 ? { w: 232, h: clock ? 96 : 46 } : { w: 300, h: clock ? 100 : 50 };
 
 export class Editor {
   readonly spec = signal<Spec>({ inputs: [], outputs: [], gates: [] });
@@ -118,6 +125,8 @@ export class Editor {
   fitOverride: (() => void) | null = null;
   zoomOverride: ((factor: number, sx?: number, sy?: number) => void) | null = null;
 
+  /** Oxirgi fit chapdan va pastdan panellarga qoldirgan joy — «markaz» qolgan qismniki (addGateAtCenter). */
+  private reserved = { left: 0, bottom: 0 };
   private past: Snapshot[] = [];
   private future: Snapshot[] = [];
   private dragStart: Circuit | null = null;
@@ -315,7 +324,8 @@ export class Editor {
    * o'sha qatorga qo'yiladi: chiqishi (va NOT/DFF da kirishi ham) pin ro'parasida — sim to'g'ri chiziq.
    */
   addGateAtCenter(type: GateType) {
-    const c = this.toWorld(this.size.w / 2, (this.size.h + this.insetTop) / 2);
+    const { left, bottom } = this.reserved;
+    const c = this.toWorld((this.size.w + left) / 2, (this.size.h + this.insetTop - bottom) / 2);
     const lay = this.layout.value;
     let near: number | null = null;
     for (const p of [...lay.outputs.values(), ...lay.inputs.values()]) {
@@ -447,18 +457,41 @@ export class Editor {
     const pad = this.size.w < 500 ? 8 : 24;
     const top = this.insetTop;
     // Gorizontal rejimda chiqishlar o'ngda — zoom tugmalari ularni yopmasin.
-    const availW = this.size.w - (vertical ? 0 : ZOOM_TOOLS_W);
-    // Xotirali sxemada chap pastda takt tugmalari — pastki pinlarni yopmasin.
-    const availH = this.size.h - top - (hasMemory(this.spec.value.gates) ? CLOCK_TOOLS_H : 0);
-    const s = Math.max(
-      MIN_ZOOM,
-      Math.min(1.35, (availW - pad * 2) / (maxA - minA), (availH - pad * 2) / (maxB - minB)),
-    );
-    this.view.value = {
-      s,
-      tx: (availW - (maxA - minA) * s) / 2 - minA * s,
-      ty: top + (availH - (maxB - minB) * s) / 2 - minB * s,
+    const place = (left: number, bottom: number, right = vertical ? 0 : ZOOM_TOOLS_W) => {
+      const availW = this.size.w - left - right;
+      const availH = this.size.h - top - bottom;
+      const s = Math.max(
+        MIN_ZOOM,
+        Math.min(1.35, (availW - pad * 2) / (maxA - minA), (availH - pad * 2) / (maxB - minB)),
+      );
+      const view: View = {
+        s,
+        tx: left + (availW - (maxA - minA) * s) / 2 - minA * s,
+        ty: top + (availH - (maxB - minB) * s) / 2 - minB * s,
+      };
+      return { view, left, bottom };
     };
+    // Xotirali sxemada chap pastda takt tugmalari — pastki pinlarni yopmasin.
+    const clock = hasMemory(this.spec.value.gates);
+    let best = place(0, clock ? CLOCK_TOOLS_H : 0);
+    // Ko'rinish paneli ham: sxema uning ostiga tushsa (tik telefonda chiqishlar doim pastda), panel ustidagi
+    // joyga ko'tariladi; yotiq holatda o'ngidagi joyda kattaroq ko'rinsa — o'sha yerga. Tegmasa — joy ketmaydi.
+    const tools = viewTools(this.size.w, clock);
+    const { s, tx, ty } = best.view;
+    if (tx + minA * s < tools.w && ty + maxB * s > this.size.h - tools.h) {
+      best = place(0, tools.h);
+      const beside = vertical ? null : place(tools.w, 0);
+      if (beside && (beside.view.s > best.view.s || best.view.s === MIN_ZOOM)) best = beside;
+    }
+    // Tik telefonda eng o'ngdagi chiqish (yozuvi bilan ±44 birlik) zoom tugmalari ostiga tushib qolmasin.
+    if (vertical) {
+      const { s, tx, ty } = best.view;
+      const right = tx + (Math.max(...[...this.layout.value.outputs.values()].map((p) => p.y)) + 44) * s;
+      const zoom = ZOOM_TOOLS_PHONE;
+      if (right > this.size.w - zoom.w && ty + maxB * s > this.size.h - zoom.h) best = place(0, best.bottom, zoom.w);
+    }
+    this.reserved = { left: best.left, bottom: best.bottom };
+    this.view.value = best.view;
     this.fitOverride?.();
   }
 

@@ -590,7 +590,7 @@ export function ShortcutsModal({ clock, canCheck, onClose }: { clock?: boolean; 
  */
 export function arrange(editor: Editor) {
   const c = editor.circuit.value;
-  if (!c.gates.length || editor.busy.peek()) return;
+  if (!c.gates.length || editor.busy.peek() || editor.readOnly) return;
   const r = tidy(editor.spec.value, c, editor.outX.value, { fit: true });
   editor.outX.value = r.outX;
   editor.replace(r.circuit);
@@ -602,15 +602,18 @@ export function arrange(editor: Editor) {
 export function ZoomTools({ editor }: { editor: Editor }) {
   return (
     <div class="zoom-tools">
-      <button
-        class="icon-btn"
-        onClick={() => arrange(editor)}
-        disabled={!editor.shape.value.gates || editor.busy.value}
-        title={`${t.play.tidy} (R)`}
-        aria-label={t.play.tidy}
-      >
-        <Icon name="tidy" />
-      </button>
+      {/* Faqat kuzatish rejimida sxema o'zgarmaydi — tartibga keltirish ham yo'q. */}
+      {!editor.readOnly && (
+        <button
+          class="icon-btn"
+          onClick={() => arrange(editor)}
+          disabled={!editor.shape.value.gates || editor.busy.value}
+          title={`${t.play.tidy} (R)`}
+          aria-label={t.play.tidy}
+        >
+          <Icon name="tidy" />
+        </button>
+      )}
       <button class="icon-btn" onClick={() => editor.zoomAt(1.25)} title={t.play.zoomIn} aria-label={t.play.zoomIn}>
         <Icon name="plus" />
       </button>

@@ -16,6 +16,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"sort"
 	"strconv"
@@ -733,3 +734,20 @@ func TestAuthConfirm(t *testing.T) {
 
 // t2 — bot matnlari (testdagi t bilan to'qnashmasin).
 func t2(_ *testing.T, lang string) texts { return t(lang) }
+
+// Yangi bo'lim qo'shilganda botdagi darajalar soni eskirib qolmasin (72 daraja bor paytda ham «48» turgan).
+func TestLevelCountInTexts(t *testing.T) {
+	pack, err := levels.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	re := regexp.MustCompile(`(\d+) (?:ta )?(?:daraja|уров)`)
+	for lang, m := range msgs {
+		for _, text := range []string{m.Welcome, m.ShareInviteDesc, m.ShareInvite} {
+			found := re.FindStringSubmatch(text)
+			if found == nil || found[1] != strconv.Itoa(len(pack.Levels)) {
+				t.Errorf("%s: darajalar soni %d emas: %q", lang, len(pack.Levels), text)
+			}
+		}
+	}
+}

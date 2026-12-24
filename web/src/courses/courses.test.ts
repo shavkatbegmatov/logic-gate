@@ -1,7 +1,18 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { check, compile, evaluate, replay, validate } from '../sim/sim';
-import { ALL_LESSONS, courseById, COURSES, courseStepCount, lessonById, nextLessonAfter, recommendedLesson } from './catalog';
-import { academyRank, completeLessonBonus, completeStep, COURSE_XP, courseProgress, resetCourses, TOTAL_COURSE_STEPS } from './state';
+import { ALL_LESSONS, courseById, COURSES, courseStepCount, lessonById, nextLessonAfter, nextStep, recommendedLesson } from './catalog';
+import {
+  academyRank,
+  completeLessonBonus,
+  completeStep,
+  COURSE_XP,
+  courseProgress,
+  mergeCourses,
+  resetCourses,
+  stepXp,
+  TOTAL_COURSE_STEPS,
+  type CourseProgressData,
+} from './state';
 import { stepToLevel, type BiText } from './types';
 
 function checkBi(bt: BiText | string, label: string) {
@@ -167,5 +178,60 @@ describe('kurs progress holati va XP', () => {
     expect(academyRank(60).level).toBe(2);
     expect(academyRank(3000).level).toBe(10);
     expect(academyRank(3000).pct).toBe(100);
+  });
+});
+
+describe('ikki tabdagi progress va dars tugashi', () => {
+  beforeEach(() => resetCourses());
+  const lesson = lessonById('c1l1')!;
+  const at = (...ids: string[]) => Object.fromEntries(ids.map((id, i) => [id, i + 1]));
+  const data = (p: Partial<CourseProgressData>): CourseProgressData => ({ done: {}, xp: 0, bestCombo: 0, lastLesson: null, lessonsDone: {}, ...p });
+
+  it("bosqich XP si id dan to'g'ri aniqlanadi (birlashtirish shunga tayanadi)", () => {
+    for (const l of ALL_LESSONS) for (const s of l.steps) expect(stepXp(s.id), s.id).toBe(s.xp ?? COURSE_XP[s.kind]);
+    expect(stepXp('begona')).toBe(0);
+  });
+
+  it("ikkala tabda bajarilgan bosqichlar va XP saqlanadi, umumiysi ikki marta sanalmaydi", () => {
+    const a = data({ done: at('c1l1_l1', 'c1l1_e1'), xp: 30, bestCombo: 2, lastLesson: 'c1l1' });
+    const b = data({ done: { c1l1_l1: 1, c2l1_b1: 9 }, xp: 35, bestCombo: 4, lastLesson: 'c2l1', lessonsDone: { c2l1: 9 } });
+    const m = mergeCourses(a, b);
+    expect(Object.keys(m.done).sort()).toEqual(['c1l1_e1', 'c1l1_l1', 'c2l1_b1']);
+    expect(m.xp).toBe(30 + COURSE_XP.build + COURSE_XP.lessonBonus);
+    expect(m.bestCombo).toBe(4);
+    expect(m.lastLesson).toBe('c2l1');
+    expect(mergeCourses(b, a).xp).toBe(35 + COURSE_XP.explore);
+  });
+
+  it("yangilik bo'lmasa o'sha obyekt qaytadi (tablar bir-biriga cheksiz yozmaydi)", () => {
+    const a = data({ done: at('c1l1_l1', 'c1l1_e1'), xp: 30, bestCombo: 2, lastLesson: 'c1l1' });
+    expect(mergeCourses(a, data({ done: at('c1l1_l1'), xp: 10, lastLesson: 'c2l1' }))).toBe(a);
+    expect(mergeCourses(a, data({}))).toBe(a);
+  });
+
+  it("dars o'tkazib yuborilgan bosqichlar bajarilgachgina tugaydi", () => {
+    const last = lesson.steps.length - 1;
+    const all = at(...lesson.steps.map((s) => s.id));
+    expect(nextStep(lesson, 0, at(lesson.steps[0].id), false)).toBe(1);
+    // Yuqoridagi chiziqdan oxirgi bosqichga o'tib, faqat uni bajargan.
+    expect(nextStep(lesson, last, at(lesson.steps[last].id), false)).toBe(0);
+    // O'rtadagi bitta bo'shliq to'ldirildi — bajarilganlar qayta yig'dirilmaydi.
+    expect(nextStep(lesson, 1, all, false)).toBeNull();
+    // Tugatilgan dars qayta ko'rilganda — tartib bilan.
+    expect(nextStep(lesson, 0, all, true)).toBe(1);
+    expect(nextStep(lesson, last, all, true)).toBeNull();
+  });
+
+  it("tajriba bosqichi boshida hamma maqsad bajarilgan bo'lib qolmaydi", () => {
+    for (const l of ALL_LESSONS) {
+      for (const s of l.steps) {
+        if (s.kind !== 'explore' || !s.seqGoals) continue;
+        const c = compile(s.spec, s.circuit);
+        const bits = s.spec.inputs.map(() => 0);
+        const outputs = evaluate(c, bits, replay(c, [])).outputs;
+        const hits = s.seqGoals.filter((g) => g.check({ bits, history: [], outputs, seenHigh: outputs[0] === 1 }));
+        expect(hits.length, s.id).toBeLessThanOrEqual(1);
+      }
+    }
   });
 });

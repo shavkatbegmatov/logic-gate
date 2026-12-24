@@ -53,11 +53,42 @@ function cleanProgress(v: unknown): CourseProgressData | null {
   };
 }
 
+/** Bosqich turi — id dagi harf (`c1l2_b1`): kontent bosh yuklamaga kirmaydi, XP esa birlashtirishda kerak. */
+const STEP_KIND = { l: 'learn', e: 'explore', p: 'predict', b: 'build' } as const;
+
+export function stepXp(stepId: string): number {
+  const kind = STEP_KIND[/_([lepb])\d+$/.exec(stepId)?.[1] as keyof typeof STEP_KIND];
+  return kind ? COURSE_XP[kind] : 0;
+}
+
+/**
+ * Ikki tabdagi progressni birlashtiradi: bajarilgan bosqich va darslar yo'qolmaydi, XP ga faqat b da bor
+ * bo'lganlarniki qo'shiladi. O'zgarish bo'lmasa, a ning o'zi qaytadi.
+ */
+export function mergeCourses(a: CourseProgressData, b: CourseProgressData): CourseProgressData {
+  const steps = Object.keys(b.done).filter((id) => !(id in a.done));
+  const lessons = Object.keys(b.lessonsDone).filter((id) => !(id in a.lessonsDone));
+  if (!steps.length && !lessons.length && b.bestCombo <= a.bestCombo) return a;
+  const latest = (p: CourseProgressData) => Math.max(0, ...Object.values(p.done), ...Object.values(p.lessonsDone));
+  return {
+    done: { ...b.done, ...a.done },
+    lessonsDone: { ...b.lessonsDone, ...a.lessonsDone },
+    xp: a.xp + steps.reduce((sum, id) => sum + stepXp(id), 0) + lessons.length * COURSE_XP.lessonBonus,
+    bestCombo: Math.max(a.bestCombo, b.bestCombo),
+    lastLesson: latest(b) > latest(a) ? b.lastLesson : a.lastLesson,
+  };
+}
+
 export const courseProgress = signal<CourseProgressData>(load(COURSE_KEY, emptyData(), cleanProgress));
 
 effect(() => {
   save(COURSE_KEY, courseProgress.value);
 });
+
+/** Boshqa tabda bajarilgan bosqichlarni olish (state.ts chaqiradi) — aks holda bu tab ularni ustidan yozib yuborardi. */
+export function adoptCourses(): void {
+  courseProgress.value = mergeCourses(courseProgress.peek(), load(COURSE_KEY, emptyData(), cleanProgress));
+}
 
 export const courseStepsDone = computed(() => Object.keys(courseProgress.value.done).length);
 
@@ -115,6 +146,21 @@ export function academyRank(xp: number): { level: number; current: number; next:
   return { level: idx + 1, current, next, pct };
 }
 
+/**
+ * Ochiq turgan dars holati. Dars o'rtasida Sozlamalar ochilsa, ekran yopiladi — qaytilganda shu joydan davom
+ * etadi (sxemaning o'zi — qoralamada). Faqat xotirada: sahifa qayta ochilsa, dars birinchi bajarilmagan bosqichdan.
+ */
+export interface CourseSession {
+  lesson: string;
+  step: number;
+  combo: number;
+  maxCombo: number;
+  xp: number;
+  bonus: number;
+}
+export const courseSession: { current: CourseSession | null } = { current: null };
+
 export function resetCourses(): void {
+  courseSession.current = null;
   courseProgress.value = emptyData();
 }

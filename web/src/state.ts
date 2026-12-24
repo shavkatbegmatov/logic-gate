@@ -1,4 +1,5 @@
 import type { BoardMode, Motion, Theme } from './theme';
+import { adoptCourses, COURSE_KEY } from './courses/state';
 import { computed, effect, signal } from '@preact/signals';
 import { setLang, type Lang } from './i18n';
 import { deviceLang, takeUrlLang } from './lang-detect';
@@ -159,6 +160,7 @@ function adoptFromStorage(key: string | null) {
     const s = loadSettings();
     if (!same(s, settings.value)) settings.value = s;
   }
+  if (key === null || key === COURSE_KEY) adoptCourses();
   if (key === null || key === KEYS.drafts) {
     // Boshqa tabdagi qoralamalar qo'shiladi; shu tabdagisi (bir xil daraja) o'zgarmaydi.
     const stored = load(KEYS.drafts, {}, cleanDrafts);
@@ -278,6 +280,13 @@ export function setDraft(levelId: string, circuit: Circuit) {
   // Do'stlar masalalari cheksiz ko'payishi mumkin — eng eskilari o'chiriladi.
   const custom = Object.keys(drafts).filter((k) => k.startsWith('custom-'));
   for (const k of custom.slice(0, Math.max(0, custom.length - MAX_CUSTOM_DRAFTS))) delete drafts[k];
+  saveLater(KEYS.drafts, drafts);
+}
+
+/** Qoralama endi kerak emas (kurs bosqichi o'tildi yoki qaytadan boshlandi). */
+export function dropDraft(levelId: string) {
+  if (!hasOwn(drafts, levelId)) return;
+  delete drafts[levelId];
   saveLater(KEYS.drafts, drafts);
 }
 
